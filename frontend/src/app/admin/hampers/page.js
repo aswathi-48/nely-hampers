@@ -40,13 +40,16 @@ export default function AdminProducts() {
 
   const uploadFileHandler = async (e) => {
     const file = e.target.files[0];
+    if (!file) return;
     const formData = new FormData();
     formData.append('image', file);
     setUploading(true);
 
     try {
+      const userInfo = JSON.parse(localStorage.getItem('userInfo') || 'null');
       const res = await fetch('http://localhost:5000/api/upload', {
         method: 'POST',
+        headers: { Authorization: `Bearer ${userInfo?.token}` },
         body: formData,
       });
       const data = await res.json();
@@ -65,13 +68,16 @@ export default function AdminProducts() {
 
   const uploadEditFileHandler = async (e) => {
     const file = e.target.files[0];
+    if (!file) return;
     const formData = new FormData();
     formData.append('image', file);
     setUploading(true);
 
     try {
+      const userInfo = JSON.parse(localStorage.getItem('userInfo') || 'null');
       const res = await fetch('http://localhost:5000/api/upload', {
         method: 'POST',
+        headers: { Authorization: `Bearer ${userInfo?.token}` },
         body: formData,
       });
       const data = await res.json();
@@ -220,7 +226,7 @@ export default function AdminProducts() {
               </div>
 
               <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
-                <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>Save Product</button>
+                <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>Save Hamper</button>
                 <button type="button" className="btn btn-outline" onClick={() => setShowAddForm(false)} style={{ flex: 1 }}>Cancel</button>
               </div>
             </form>
