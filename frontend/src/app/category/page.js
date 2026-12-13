@@ -33,7 +33,7 @@ export default function CategoryList() {
           <div key={category._id} className={styles.card}>
             <div 
               className={styles.image} 
-              style={{ backgroundImage: `url(${category.image || 'https://via.placeholder.com/400x300?text=Category'})` }}
+              style={{ backgroundColor: '#e0c9a3', backgroundImage: `${category.image ? `url(${category.image})` : 'none'}` }}
             ></div>
             <h3>{category.name}</h3>
             <p>{category.description}</p>

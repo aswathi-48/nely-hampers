@@ -5,6 +5,12 @@ import styles from '../dashboard/dashboard.module.css';
 const API = 'http://localhost:5000/api';
 const STATUSES = ['New', 'Contacted', 'Confirmed', 'Preparing', 'Ready', 'Delivered', 'Cancelled'];
 
+// wa.me needs the country code; assume India (+91) for bare 10-digit numbers
+const toWaNumber = (phone = '') => {
+  const digits = phone.replace(/\D/g, '');
+  return digits.length === 10 ? `91${digits}` : digits;
+};
+
 const authHeaders = () => {
   const userInfo = JSON.parse(localStorage.getItem('userInfo') || 'null');
   return { 'Content-Type': 'application/json', Authorization: `Bearer ${userInfo?.token}` };
@@ -161,7 +167,7 @@ export default function AdminOrders() {
                 className="btn btn-outline"
                 target="_blank"
                 rel="noreferrer"
-                href={`https://wa.me/${(selected.customerPhone || '').replace(/\D/g, '')}?text=${encodeURIComponent(`Hi, regarding your Nely Hampers order ${selected.orderNumber}`)}`}
+                href={`https://wa.me/${toWaNumber(selected.customerPhone)}?text=${encodeURIComponent(`Hi, regarding your Nely Hampers order ${selected.orderNumber}`)}`}
               >
                 WhatsApp Customer
               </a>

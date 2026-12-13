@@ -3,6 +3,7 @@ import { useEffect, useState, use } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { requireCustomerLogin } from '@/utils/auth';
+import styles from '../category.module.css';
 
 export default function CategoryProducts({ params }) {
   const resolvedParams = use(params);
@@ -54,12 +55,12 @@ export default function CategoryProducts({ params }) {
       {products.length === 0 ? (
         <div className="text-center">No products found in this category.</div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '2rem' }}>
+        <div className={styles.grid}>
           {products.map(product => (
-            <div key={product._id} style={{ background: '#fff', padding: '1.5rem', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', textAlign: 'center' }}>
-              <div style={{ height: '200px', backgroundSize: 'cover', backgroundPosition: 'center', backgroundImage: `url(${product.images?.[0] || 'https://via.placeholder.com/300x200?text=Product'})`, borderRadius: '8px', marginBottom: '1rem' }}></div>
+            <div key={product._id} className={styles.card}>
+              <div className={styles.image} style={{ backgroundColor: '#eee', backgroundImage: product.images?.[0] ? `url(${product.images[0]})` : 'none' }}></div>
               <h3>{product.name}</h3>
-              <p style={{ color: 'var(--color-gold)', fontWeight: '600', fontSize: '1.2rem', margin: '0.5rem 0' }}>₹{product.price}</p>
+              <p style={{ color: 'var(--color-gold-dark)', fontWeight: '600', fontSize: '1.2rem', margin: '0.5rem 0' }}>₹{product.price}</p>
               <button
                 type="button"
                 className="btn btn-primary"

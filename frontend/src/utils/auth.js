@@ -11,7 +11,10 @@ export function requireCustomerLogin(router, redirectPath, options = {}) {
     fallbackPath = '/',
   } = options;
 
-  if (isCustomerLoggedIn()) return true;
+  if (isCustomerLoggedIn()) {
+    if (redirectPath) router.push(redirectPath);
+    return true;
+  }
 
   const shouldLogin = window.confirm(`${message}\n\nWould you like to log in now?`);
 
