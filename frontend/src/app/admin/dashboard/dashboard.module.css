@@ -68,5 +68,10 @@
 .statusNew { background: #e3f2fd; color: #1565c0; }
 .statusContacted { background: #fff3e0; color: #e65100; }
 .statusConfirmed { background: #e8f5e9; color: #2e7d32; }
+.statusPreparing { background: #ede7f6; color: #4527a0; }
+.statusReady { background: #e0f7fa; color: #00695c; }
+.statusInProgress { background: #ede7f6; color: #4527a0; }
+.statusConverted { background: #e8f5e9; color: #2e7d32; }
+.statusClosed { background: #eceff1; color: #546e7a; }
 .statusDelivered { background: #f1f8e9; color: #33691e; }
 .statusCancelled { background: #ffebee; color: #c62828; }

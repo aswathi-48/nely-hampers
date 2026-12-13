@@ -1,8 +1,12 @@
 'use client';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import styles from './Footer.module.css';
 
 export default function Footer() {
+  const pathname = usePathname();
+  if (pathname && pathname.startsWith('/admin')) return null; // hide on admin routes
+
   return (
     <footer className={styles.footer}>
       <div className={styles.container}>

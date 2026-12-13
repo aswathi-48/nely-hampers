@@ -38,6 +38,11 @@ export default function AdminDashboard() {
   const newOrders = orders.filter(o => o.status === 'New').length;
   const completedOrders = orders.filter(o => o.status === 'Delivered').length;
   const newEnquiries = enquiries.filter(e => e.status === 'New').length;
+  const customOrders = orders.filter(o => o.orderType === 'Custom').length;
+  const readyMadeOrders = orders.filter(o => o.orderType === 'Ready-Made').length;
+  const revenue = orders
+    .filter(o => o.status !== 'Cancelled')
+    .reduce((sum, o) => sum + (o.totalAmount || 0), 0);
 
   return (
     <div>
@@ -59,6 +64,18 @@ export default function AdminDashboard() {
         <div className={styles.statCard}>
           <h3>New Enquiries</h3>
           <div className={styles.statValue}>{newEnquiries}</div>
+        </div>
+        <div className={styles.statCard}>
+          <h3>Custom Hampers</h3>
+          <div className={styles.statValue}>{customOrders}</div>
+        </div>
+        <div className={styles.statCard}>
+          <h3>Ready-Made Orders</h3>
+          <div className={styles.statValue}>{readyMadeOrders}</div>
+        </div>
+        <div className={styles.statCard}>
+          <h3>Revenue (excl. cancelled)</h3>
+          <div className={styles.statValue}>₹{revenue.toLocaleString('en-IN')}</div>
         </div>
       </div>
 
