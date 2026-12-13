@@ -27,7 +27,7 @@ export default function Home() {
               <button
                 type="button"
                 className="btn btn-outline"
-                style={{ color: 'white', borderColor: 'white' }}
+                style={{ color: '#FAF7F0', borderColor: 'rgba(250,247,240,0.8)' }}
                 onClick={() => handleProtectedClick('/customize')}
               >
                 Create Your Hamper
@@ -82,15 +82,15 @@ export default function Home() {
       </section>
 
       {/* Hamper Selection Section */}
-      <section className="section container" style={{ textAlign: 'center', backgroundColor: '#fdfbf7', padding: '4rem 2rem', borderRadius: '12px', margin: '4rem auto' }}>
-        <h2 style={{ fontFamily: 'var(--font-secondary)', color: 'var(--color-olive)', marginBottom: '1rem' }}>Our Hampers</h2>
+      <section className="section container" style={{ textAlign: 'center', backgroundColor: '#fdfbf7', padding: '4rem 2rem', borderRadius: '20px', margin: '4rem auto' }}>
+        <h2 style={{ color: 'var(--color-olive)', marginBottom: '1rem' }}>Our Hampers</h2>
         <p style={{ maxWidth: '600px', margin: '0 auto 3rem', color: '#666', lineHeight: '1.8' }}>
           Choose from our thoughtfully curated ready-made hampers, or build a personalized bespoke hamper tailored exactly to your preferences.
         </p>
         
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2rem', justifyContent: 'center' }}>
           {/* Ready Made Option */}
-          <div style={{ flex: '1 1 300px', maxWidth: '400px', backgroundColor: '#fff', padding: '3rem 2rem', borderRadius: '12px', boxShadow: '0 10px 30px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <div style={{ flex: '1 1 300px', maxWidth: '400px', backgroundColor: '#fff', padding: '3rem 2rem', borderRadius: '16px', boxShadow: 'var(--shadow-soft)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <div style={{ width: '80px', height: '80px', backgroundColor: 'var(--color-olive)', borderRadius: '50%', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
               <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
@@ -106,7 +106,7 @@ export default function Home() {
           </div>
 
           {/* Custom Option */}
-          <div style={{ flex: '1 1 300px', maxWidth: '400px', backgroundColor: '#fff', padding: '3rem 2rem', borderRadius: '12px', boxShadow: '0 10px 30px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <div style={{ flex: '1 1 300px', maxWidth: '400px', backgroundColor: '#fff', padding: '3rem 2rem', borderRadius: '16px', boxShadow: 'var(--shadow-soft)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <div style={{ width: '80px', height: '80px', backgroundColor: 'var(--color-gold)', borderRadius: '50%', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
               <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
@@ -128,7 +128,7 @@ export default function Home() {
 
       {/* Contact Section */}
       <section className="section container" style={{ textAlign: 'center', marginBottom: '4rem' }}>
-        <h2 style={{ fontFamily: 'var(--font-secondary)', color: 'var(--color-olive)', marginBottom: '1.5rem' }}>We'd Love to Hear From You</h2>
+        <h2 style={{ color: 'var(--color-olive)', marginBottom: '1.5rem' }}>We'd Love to Hear From You</h2>
         <p style={{ maxWidth: '600px', margin: '0 auto 2rem', color: '#666', lineHeight: '1.8' }}>
           Have a bespoke requirement or need help choosing the perfect gift? Reach out to our curation team and let us bring your vision to life.
         </p>

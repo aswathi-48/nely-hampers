@@ -2,6 +2,7 @@
   background-color: var(--color-charcoal);
   color: var(--color-cream);
   padding: 4rem 2rem 2rem;
+  border-top: 4px solid var(--color-gold);
   font-family: var(--font-primary);
 }
 

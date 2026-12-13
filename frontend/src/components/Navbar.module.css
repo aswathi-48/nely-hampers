@@ -1,17 +1,24 @@
 .navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.5rem 2rem;
-  background-color: var(--color-cream);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  padding: 1rem 2.5rem;
+  background-color: rgba(250, 247, 240, 0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(70, 82, 61, 0.1);
 }
 
 .logo {
   font-family: var(--font-serif);
-  font-size: 1.8rem;
+  font-size: 1.7rem;
   font-weight: 700;
   color: var(--color-olive);
+  letter-spacing: 0.01em;
 }
 
 .navLinks {
@@ -21,20 +28,35 @@
 }
 
 .navLinks a {
-  font-size: 1rem;
+  position: relative;
+  font-size: 0.95rem;
   color: var(--color-charcoal);
-  transition: color 0.3s;
+  padding: 0.25rem 0;
+  transition: color 0.25s;
 }
 
-.navLinks a:hover {
-  color: var(--color-gold);
+.navLinks a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 0;
+  height: 2px;
+  background: var(--color-gold);
+  transition: width 0.25s ease;
 }
+
+.navLinks a:hover { color: var(--color-olive); }
+.navLinks a:hover::after { width: 100%; }
 
 .authLinks {
   display: flex;
-  gap: 1rem;
+  gap: 1.1rem;
   align-items: center;
+  font-size: 0.95rem;
 }
+
+.authLinks a:hover { color: var(--color-gold-dark); }
 
 .userName {
   font-weight: 600;
@@ -46,9 +68,12 @@
   border: none;
   color: var(--color-charcoal);
   cursor: pointer;
-  font-size: 1rem;
+  font-size: 0.95rem;
 }
 
-.logoutBtn:hover {
-  color: var(--color-gold);
+.logoutBtn:hover { color: var(--color-gold-dark); }
+
+@media (max-width: 900px) {
+  .navbar { padding: 0.8rem 1.25rem; justify-content: center; }
+  .navLinks { order: 3; width: 100%; justify-content: center; gap: 1.25rem; }
 }
