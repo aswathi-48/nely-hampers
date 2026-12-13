@@ -12,13 +12,16 @@ export default function CategoryProducts({ params }) {
   const [products, setProducts] = useState([]);
   const [categoryName, setCategoryName] = useState('');
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const fetchProductsAndCategory = async () => {
       try {
         setLoading(true);
+        setFailed(false);
         const catRes = await fetch('http://localhost:5000/api/categories');
         const categories = await catRes.json();
+        if (!catRes.ok || !Array.isArray(categories)) throw new Error(categories?.message || 'Could not load categories');
         const category = categories.find(c => c.slug?.toLowerCase() === slug?.toLowerCase());
 
         if (!category) {
@@ -30,9 +33,11 @@ export default function CategoryProducts({ params }) {
         setCategoryName(category.name);
         const prodRes = await fetch(`http://localhost:5000/api/products?category=${category._id}&productType=Ready-Made`);
         const prodData = await prodRes.json();
-        setProducts(Array.isArray(prodData) ? prodData.filter(p => p.isAvailable) : []);
+        if (!prodRes.ok || !Array.isArray(prodData)) throw new Error(prodData?.message || 'Could not load hampers');
+        setProducts(prodData.filter(p => p.isAvailable));
       } catch (error) {
-        console.error(error);
+        console.warn('Hampers unavailable:', error.message);
+        setFailed(true);
         setProducts([]);
         setCategoryName('Category');
       } finally {
@@ -60,6 +65,12 @@ export default function CategoryProducts({ params }) {
 
         {loading ? (
           <div className={styles.state}>Loading hampers…</div>
+        ) : failed ? (
+          <div className={styles.emptyCard}>
+            <h3>We couldn&apos;t load this right now</h3>
+            <p>Our server isn&apos;t responding properly. Please try again in a moment.</p>
+            <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>Try again</button>
+          </div>
         ) : products.length === 0 ? (
           <div className={styles.emptyCard}>
             <h3>Nothing here just yet</h3>

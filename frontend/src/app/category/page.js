@@ -6,15 +6,19 @@ import styles from './category.module.css';
 export default function CategoryList() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const fetchCategories = async () => {
       try {
         const res = await fetch('http://localhost:5000/api/categories');
         const data = await res.json();
+        // An API/database failure returns an error object, not a list
+        if (!res.ok || !Array.isArray(data)) throw new Error(data?.message || 'Could not load categories');
         setCategories(data);
       } catch (error) {
-        console.error(error);
+        console.warn('Categories unavailable:', error.message);
+        setFailed(true);
       } finally {
         setLoading(false);
       }
@@ -34,6 +38,12 @@ export default function CategoryList() {
       <div className={`container section ${styles.wrap}`}>
         {loading ? (
           <div className={styles.state}>Loading categories…</div>
+        ) : failed ? (
+          <div className={styles.emptyCard}>
+            <h3>We couldn&apos;t load this right now</h3>
+            <p>Our server isn&apos;t responding properly. Please try again in a moment.</p>
+            <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>Try again</button>
+          </div>
         ) : categories.filter(c => c.isActive).length === 0 ? (
           <div className={styles.state}>No categories available yet.</div>
         ) : (
