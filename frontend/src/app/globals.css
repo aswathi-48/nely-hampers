@@ -109,3 +109,8 @@ button {
 @media (max-width: 600px) {
   .section { padding: 3.5rem 1.25rem; }
 }
+
+/* 16px form text on phones stops iOS Safari zooming in when a field is focused */
+@media (max-width: 600px) {
+  input, select, textarea { font-size: 16px; }
+}

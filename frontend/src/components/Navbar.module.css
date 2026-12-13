@@ -83,3 +83,8 @@
   .navbar { padding: 0.8rem 1.25rem; justify-content: center; }
   .navLinks { order: 3; width: 100%; justify-content: center; gap: 1.25rem; }
 }
+
+/* Phones: don't let the stacked nav eat a quarter of the screen while scrolling */
+@media (max-width: 600px) {
+  .navbar { position: static; }
+}

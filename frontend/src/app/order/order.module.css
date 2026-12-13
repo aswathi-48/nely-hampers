@@ -60,6 +60,13 @@
 @media (max-width: 768px) {
   .orderLayout {
     flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 1.5rem;
+  }
+
+  .formSection, .summarySection {
+    width: 100%;
+    padding: 1.5rem 1.25rem;
   }
   
   .summarySection {
