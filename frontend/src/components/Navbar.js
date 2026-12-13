@@ -9,6 +9,20 @@ export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
   const [user, setUser] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Close the mobile menu whenever the route changes
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  // Close the mobile menu with Escape
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
 
   useEffect(() => {
     // Re-read the session on every route change so the navbar updates right after login/logout
@@ -28,6 +42,7 @@ export default function Navbar() {
   const handleLogout = () => {
     localStorage.removeItem('userInfo');
     setUser(null);
+    setMenuOpen(false);
     router.push('/login');
   };
 
@@ -40,6 +55,19 @@ export default function Navbar() {
       <div className={styles.logo}>
         <Link href="/">Nely Hampers</Link>
       </div>
+      <button
+        type="button"
+        className={`${styles.menuToggle} ${menuOpen ? styles.menuToggleOpen : ''}`}
+        aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+        aria-expanded={menuOpen}
+        aria-controls="primary-menu"
+        onClick={() => setMenuOpen((open) => !open)}
+      >
+        <span className={styles.bar} />
+        <span className={styles.bar} />
+        <span className={styles.bar} />
+      </button>
+      <div id="primary-menu" className={`${styles.menu} ${menuOpen ? styles.menuOpen : ''}`}>
       <div className={styles.navLinks}>
         <Link href="/">Home</Link>
         <Link href="/about">About Us</Link>
@@ -66,6 +94,7 @@ export default function Navbar() {
         >
           Order Now
         </button>
+      </div>
       </div>
     </nav>
   );

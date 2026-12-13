@@ -79,12 +79,72 @@
   .authLinks { gap: 0.75rem; }
 }
 
-@media (max-width: 900px) {
-  .navbar { padding: 0.8rem 1.25rem; justify-content: center; }
-  .navLinks { order: 3; width: 100%; justify-content: center; gap: 1.25rem; }
-}
+/* Wrapper is invisible on desktop so the original flex layout is unchanged */
+.menu { display: contents; }
+.menuToggle { display: none; }
 
-/* Phones: don't let the stacked nav eat a quarter of the screen while scrolling */
-@media (max-width: 600px) {
-  .navbar { position: static; }
+@media (max-width: 900px) {
+  .navbar {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    padding: 0.7rem 1.25rem;
+  }
+  .logo { font-size: 1.45rem; }
+
+  .menuToggle {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    padding: 0 10px;
+    background: none;
+    border: 1px solid rgba(70, 82, 61, 0.25);
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .bar {
+    display: block;
+    height: 2px;
+    width: 100%;
+    background: var(--color-olive);
+    border-radius: 2px;
+    transition: transform 0.25s ease, opacity 0.2s ease;
+  }
+  .menuToggleOpen .bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .menuToggleOpen .bar:nth-child(2) { opacity: 0; }
+  .menuToggleOpen .bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.25rem;
+    background: #faf7f0;
+    border-bottom: 1px solid rgba(70, 82, 61, 0.15);
+    box-shadow: 0 14px 24px rgba(40, 45, 30, 0.12);
+    max-height: calc(100vh - 70px);
+    overflow-y: auto;
+  }
+  .menuOpen { display: flex; }
+
+  .navLinks { flex-direction: column; align-items: stretch; gap: 0; width: 100%; }
+  .navLinks a { padding: 0.85rem 0.25rem; font-size: 1.05rem; border-bottom: 1px solid rgba(70, 82, 61, 0.1); }
+  .navLinks a::after { display: none; }
+
+  .authLinks {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    width: 100%;
+    font-size: 1.05rem;
+  }
+  .authLinks a, .logoutBtn { padding: 0.7rem 0.25rem; text-align: left; font-size: 1.05rem; }
+  .authLinks .userName { padding: 0.5rem 0.25rem; }
+  .authLinks :global(.btn) { margin-top: 0.5rem; width: 100%; }
 }
