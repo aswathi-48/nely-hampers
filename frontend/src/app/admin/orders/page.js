@@ -2,17 +2,25 @@
 import { useEffect, useState } from 'react';
 import styles from '../dashboard/dashboard.module.css';
 
+const API = 'http://localhost:5000/api';
+const STATUSES = ['New', 'Contacted', 'Confirmed', 'Preparing', 'Ready', 'Delivered', 'Cancelled'];
+
+const authHeaders = () => {
+  const userInfo = JSON.parse(localStorage.getItem('userInfo') || 'null');
+  return { 'Content-Type': 'application/json', Authorization: `Bearer ${userInfo?.token}` };
+};
+
 export default function AdminOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState('All');
+  const [selected, setSelected] = useState(null);
 
   const fetchOrders = async () => {
     try {
-      const userInfo = JSON.parse(localStorage.getItem('userInfo'));
-      const headers = { Authorization: `Bearer ${userInfo.token}` };
-      const res = await fetch('http://localhost:5000/api/orders', { headers });
+      const res = await fetch(`${API}/orders`, { headers: authHeaders() });
       const data = await res.json();
-      setOrders(data || []);
+      setOrders(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error(error);
     } finally {
@@ -25,39 +33,48 @@ export default function AdminOrders() {
   }, []);
 
   const handleStatusChange = async (orderId, newStatus) => {
-    try {
-      const userInfo = JSON.parse(localStorage.getItem('userInfo'));
-      const headers = { 
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${userInfo.token}` 
-      };
-      
-      const res = await fetch(`http://localhost:5000/api/orders/${orderId}/status`, {
-        method: 'PUT',
-        headers,
-        body: JSON.stringify({ status: newStatus })
-      });
-
-      if (res.ok) {
-        fetchOrders();
-      }
-    } catch (error) {
-      console.error('Failed to update status', error);
+    const res = await fetch(`${API}/orders/${orderId}/status`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify({ status: newStatus }),
+    });
+    if (res.ok) {
+      setSelected((s) => (s && s._id === orderId ? { ...s, status: newStatus } : s));
+      fetchOrders();
     }
   };
 
   if (loading) return <div>Loading orders...</div>;
 
+  const visible = orders.filter((o) => filter === 'All' || o.orderType === filter);
+  const count = (t) => orders.filter((o) => t === 'All' || o.orderType === t).length;
+  const items = (o) => (o.orderType === 'Custom' ? o.customItems : o.products) || [];
+
   return (
     <div>
-      <h1 style={{ marginBottom: '2rem', color: 'var(--color-olive)' }}>Manage Orders</h1>
-      
+      <h1 style={{ marginBottom: '1.5rem', color: 'var(--color-olive)' }}>Manage Orders</h1>
+
+      <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
+        {['All', 'Ready-Made', 'Custom'].map((t) => (
+          <button
+            key={t}
+            type="button"
+            className={`btn ${filter === t ? 'btn-primary' : 'btn-outline'}`}
+            style={{ padding: '0.4rem 1.1rem' }}
+            onClick={() => setFilter(t)}
+          >
+            {t === 'Custom' ? 'Custom Hampers' : t} ({count(t)})
+          </button>
+        ))}
+      </div>
+
       <div className={styles.tableContainer}>
         <table className={styles.table}>
           <thead>
             <tr>
               <th>Order ID</th>
               <th>Type</th>
+              <th>Customer</th>
               <th>Recipient</th>
               <th>Phone</th>
               <th>Date</th>
@@ -67,37 +84,92 @@ export default function AdminOrders() {
             </tr>
           </thead>
           <tbody>
-            {orders.map(order => (
+            {visible.map((order) => (
               <tr key={order._id}>
                 <td>{order.orderNumber}</td>
-                <td>{order.orderType}</td>
+                <td>{order.orderType}{order.orderType === 'Custom' && order.occasion ? ` · ${order.occasion}` : ''}</td>
+                <td>{order.customer?.name || 'N/A'}</td>
                 <td>{order.recipientName}</td>
                 <td>{order.customerPhone || 'N/A'}</td>
                 <td>{new Date(order.createdAt).toLocaleDateString()}</td>
                 <td>₹{order.totalAmount}</td>
                 <td>
-                  <select 
-                    value={order.status} 
+                  <select
+                    value={order.status}
                     onChange={(e) => handleStatusChange(order._id, e.target.value)}
-                    style={{ padding: '0.25rem', borderRadius: '4px', border: '1px solid #ddd' }}
+                    style={{ padding: '0.25rem', borderRadius: '6px', border: '1px solid #ddd' }}
                   >
-                    <option value="New">New</option>
-                    <option value="Contacted">Contacted</option>
-                    <option value="Confirmed">Confirmed</option>
-                    <option value="Preparing">Preparing</option>
-                    <option value="Ready">Ready</option>
-                    <option value="Delivered">Delivered</option>
-                    <option value="Cancelled">Cancelled</option>
+                    {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                   </select>
                 </td>
                 <td>
-                  <button className="btn btn-outline" style={{ padding: '0.25rem 0.5rem', fontSize: '0.85rem' }}>View</button>
+                  <button className="btn btn-outline" style={{ padding: '0.25rem 0.9rem', fontSize: '0.85rem' }} onClick={() => setSelected(order)}>View</button>
                 </td>
               </tr>
             ))}
+            {visible.length === 0 && (
+              <tr><td colSpan="9" style={{ textAlign: 'center' }}>No orders found.</td></tr>
+            )}
           </tbody>
         </table>
       </div>
+
+      {selected && (
+        <div
+          onClick={() => setSelected(null)}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 100, padding: '1rem' }}
+        >
+          <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', borderRadius: '16px', padding: '2rem', width: '100%', maxWidth: '620px', maxHeight: '90vh', overflowY: 'auto' }}>
+            <h2 style={{ marginBottom: '0.25rem' }}>{selected.orderNumber}</h2>
+            <p style={{ color: '#777', marginBottom: '1.25rem' }}>{selected.orderType} hamper · placed {new Date(selected.createdAt).toLocaleString()}</p>
+
+            <h4>Customer</h4>
+            <p>{selected.customer?.name || 'N/A'}{selected.customer?.email ? ` · ${selected.customer.email}` : ''}<br />
+              Phone: {selected.customerPhone} · Prefers: {selected.contactPreference || 'WhatsApp'}</p>
+
+            <h4 style={{ marginTop: '1rem' }}>Delivery</h4>
+            <p>{selected.recipientName}<br />{selected.deliveryAddress}<br />On {new Date(selected.deliveryDate).toLocaleDateString()}</p>
+
+            {selected.orderType === 'Custom' && (
+              <>
+                <h4 style={{ marginTop: '1rem' }}>Custom brief</h4>
+                <p>Occasion: {selected.occasion || '—'} · Budget: {selected.budget ? `₹${selected.budget}` : '—'}</p>
+              </>
+            )}
+
+            <h4 style={{ marginTop: '1rem' }}>Items</h4>
+            <ul style={{ listStyle: 'none' }}>
+              {items(selected).map((i, idx) => (
+                <li key={idx} style={{ display: 'flex', justifyContent: 'space-between', padding: '0.3rem 0', borderBottom: '1px dashed #eee' }}>
+                  <span>{i.itemType ? `${i.itemType}: ` : ''}{i.name} × {i.quantity}</span>
+                  <span>₹{i.price * i.quantity}</span>
+                </li>
+              ))}
+              {items(selected).length === 0 && <li>No catalogue items selected.</li>}
+            </ul>
+            {selected.otherItemsNote && <p style={{ marginTop: '0.5rem' }}><strong>Other items requested:</strong> {selected.otherItemsNote}</p>}
+            <p style={{ marginTop: '0.75rem', fontWeight: 700 }}>Total: ₹{selected.totalAmount}</p>
+
+            {selected.giftMessage && <p style={{ marginTop: '0.75rem' }}><strong>Gift message:</strong> {selected.giftMessage}</p>}
+            {selected.specialInstructions && <p style={{ marginTop: '0.5rem' }}><strong>Notes:</strong> {selected.specialInstructions}</p>}
+
+            <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem', flexWrap: 'wrap' }}>
+              <select value={selected.status} onChange={(e) => handleStatusChange(selected._id, e.target.value)} style={{ padding: '0.5rem', borderRadius: '8px', border: '1px solid #ddd' }}>
+                {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+              <a
+                className="btn btn-outline"
+                target="_blank"
+                rel="noreferrer"
+                href={`https://wa.me/${(selected.customerPhone || '').replace(/\D/g, '')}?text=${encodeURIComponent(`Hi, regarding your Nely Hampers order ${selected.orderNumber}`)}`}
+              >
+                WhatsApp Customer
+              </a>
+              <button className="btn btn-primary" onClick={() => setSelected(null)}>Close</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

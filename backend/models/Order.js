@@ -18,12 +18,21 @@ const orderSchema = new mongoose.Schema({
   },
   products: [{
     product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
+    name: String,
+    price: Number,
     quantity: { type: Number, default: 1 },
   }],
   customItems: [{
     product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
+    name: String,
+    price: Number,
+    itemType: String,
     quantity: { type: Number, default: 1 },
   }],
+  // Custom hamper brief
+  occasion: { type: String },
+  otherItemsNote: { type: String }, // extra products the customer wants that are not listed
+  contactPreference: { type: String, default: 'WhatsApp' },
   budget: {
     type: Number,
   },

@@ -3,137 +3,218 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from './customize.module.css';
 
+const API = 'http://localhost:5000/api';
+const TABS = ['Box', 'Chocolate', 'Dress', 'Flower', 'Perfume', 'Teddy', 'Skincare', 'Accessories', 'Other'];
+
 export default function CustomizeHamper() {
   const router = useRouter();
+  const [step, setStep] = useState(1);
+  const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [activeTab, setActiveTab] = useState('Box');
-  const [selectedItems, setSelectedItems] = useState({}); // { productType: productObject }
+  const [selectedItems, setSelectedItems] = useState({}); // { productType: product }
+  const [occasion, setOccasion] = useState('');
   const [budget, setBudget] = useState('');
+  const [otherItemsNote, setOtherItemsNote] = useState('');
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
-
-  const tabs = ['Box', 'Chocolate', 'Dress', 'Flower', 'Perfume', 'Teddy', 'Skincare', 'Accessories', 'Other'];
 
   useEffect(() => {
     const userInfo = JSON.parse(localStorage.getItem('userInfo') || 'null');
     if (!userInfo || userInfo.role !== 'customer') {
       const shouldLogin = window.confirm('Please log in as a customer to customize a hamper. Would you like to log in now?');
-      if (shouldLogin) {
-        router.push('/login?redirect=/customize');
-      } else {
-        router.push('/');
-      }
+      router.push(shouldLogin ? '/login?redirect=/customize' : '/');
       return;
     }
 
-    const fetchCustomProducts = async () => {
+    const load = async () => {
       try {
-        const res = await fetch('http://localhost:5000/api/products?isCustomizable=true');
-        const data = await res.json();
-        setProducts(Array.isArray(data) ? data.filter(p => p.isAvailable) : []);
-      } catch (error) {
-        console.error(error);
-        setProducts([]);
+        const [catRes, prodRes] = await Promise.all([
+          fetch(`${API}/categories`),
+          fetch(`${API}/products?isCustomizable=true`),
+        ]);
+        const cats = await catRes.json();
+        const prods = await prodRes.json();
+        setCategories(Array.isArray(cats) ? cats.filter((c) => c.isActive) : []);
+        setProducts(Array.isArray(prods) ? prods.filter((p) => p.isAvailable) : []);
+      } catch (err) {
+        console.error(err);
       } finally {
         setLoading(false);
       }
     };
-    fetchCustomProducts();
+    load();
   }, [router]);
 
-  const handleSelect = (product) => {
-    setSelectedItems(prev => ({
-      ...prev,
-      [product.productType]: product
-    }));
+  const total = Object.values(selectedItems).reduce((sum, p) => sum + p.price, 0);
+  const budgetNum = Number(budget) || 0;
+  const overBudget = budgetNum > 0 && total > budgetNum;
+
+  const goToItems = () => {
+    if (!occasion) return setError('Please choose an occasion or category.');
+    if (!budgetNum || budgetNum <= 0) return setError('Please enter your budget.');
+    setError('');
+    setStep(2);
   };
 
-  const handleRemove = (type) => {
-    const updated = { ...selectedItems };
-    delete updated[type];
-    setSelectedItems(updated);
-  };
+  const handleSelect = (product) =>
+    setSelectedItems((prev) => ({ ...prev, [product.productType]: product }));
+
+  const handleRemove = (type) =>
+    setSelectedItems((prev) => {
+      const next = { ...prev };
+      delete next[type];
+      return next;
+    });
 
   const handleProceed = () => {
-    // Store in localStorage for checkout
-    localStorage.setItem('customOrder', JSON.stringify({
-      items: selectedItems,
-      budget: budget
-    }));
+    if (Object.keys(selectedItems).length === 0 && !otherItemsNote.trim()) {
+      return setError('Select at least one item, or describe what you would like in the notes.');
+    }
+    localStorage.setItem('customOrder', JSON.stringify({ occasion, budget: budgetNum, items: selectedItems, otherItemsNote }));
     router.push('/order?type=custom');
   };
 
   if (loading) return <div className="container section text-center">Loading builder...</div>;
 
-  const currentProducts = products.filter(p => p.productType === activeTab);
+  const currentProducts = products.filter((p) => p.productType === activeTab);
+  const stepLabels = ['Occasion & Budget', 'Choose Items', 'Review & Order'];
 
   return (
     <div className="container section">
-      <h1 className="text-center" style={{ marginBottom: '2rem' }}>Create Your Custom Hamper</h1>
-      
-      <div className={styles.builderLayout}>
-        <div className={styles.selectionArea}>
-          <div className={styles.tabs}>
-            {tabs.map(tab => (
-              <button 
-                key={tab} 
-                className={`${styles.tabBtn} ${activeTab === tab ? styles.activeTab : ''}`}
-                onClick={() => setActiveTab(tab)}
+      <h1 className="text-center" style={{ marginBottom: '1rem' }}>Create Your Custom Hamper</h1>
+
+      <div className={styles.stepper}>
+        {stepLabels.map((label, i) => (
+          <div key={label} className={`${styles.stepItem} ${step === i + 1 ? styles.stepActive : ''} ${step > i + 1 ? styles.stepDone : ''}`}>
+            <span className={styles.stepNum}>{i + 1}</span> {label}
+          </div>
+        ))}
+      </div>
+
+      {error && <div className={styles.errorBox}>{error}</div>}
+
+      {step === 1 && (
+        <div className={styles.briefCard}>
+          <h3>Tell us about your hamper</h3>
+          <label className={styles.fieldLabel}>Occasion / Category</label>
+          <div className={styles.chips}>
+            {[...categories.map((c) => c.name), 'Other'].map((name) => (
+              <button
+                key={name}
+                type="button"
+                className={`${styles.tabBtn} ${occasion === name ? styles.activeTab : ''}`}
+                onClick={() => setOccasion(name)}
               >
-                {tab}
+                {name}
               </button>
             ))}
           </div>
 
-          <div className={styles.productGrid}>
-            <div className={styles.productCard} onClick={() => handleRemove(activeTab)}>
-              <div className={styles.nonePlaceholder}>Don't Want This Item</div>
-            </div>
-            
-            {currentProducts.map(product => (
-              <div 
-                key={product._id} 
-                className={`${styles.productCard} ${selectedItems[activeTab]?._id === product._id ? styles.selectedCard : ''}`}
-                onClick={() => handleSelect(product)}
-              >
-                <div style={{ height: '150px', backgroundSize: 'cover', backgroundPosition: 'center', backgroundImage: `url(${product.images[0] || 'https://via.placeholder.com/150'})`, borderRadius: '4px' }}></div>
-                <h4>{product.name}</h4>
-                <button className={`btn ${selectedItems[activeTab]?._id === product._id ? 'btn-primary' : 'btn-outline'}`} style={{ width: '100%', marginTop: '0.5rem', padding: '0.5rem' }}>
-                  {selectedItems[activeTab]?._id === product._id ? 'Selected' : 'Add'}
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className={styles.summaryArea}>
-          <h3>Your Hamper Summary</h3>
-          <div className={styles.summaryList}>
-            {Object.entries(selectedItems).length === 0 && <p>No items selected yet.</p>}
-            {Object.entries(selectedItems).map(([type, item]) => (
-              <div key={type} className={styles.summaryItem}>
-                <span><strong>{type}:</strong> {item.name}</span>
-              </div>
-            ))}
-          </div>
-          
-          <hr style={{ margin: '1rem 0' }} />
-          
-          <div className={styles.budgetSection}>
-            <label>My Budget (Optional):</label>
-            <input 
-              type="number" 
-              placeholder="e.g. 2000" 
-              value={budget} 
-              onChange={(e) => setBudget(e.target.value)}
-              className={styles.budgetInput}
-            />
-          </div>
-
-          <button onClick={handleProceed} className="btn btn-primary" style={{ width: '100%', marginTop: '1.5rem' }}>
-            Proceed to Checkout
+          <label className={styles.fieldLabel}>Your Budget (₹)</label>
+          <input
+            type="number"
+            min="1"
+            placeholder="e.g. 2000"
+            value={budget}
+            onChange={(e) => setBudget(e.target.value)}
+            className={styles.budgetInput}
+          />
+          <button type="button" onClick={goToItems} className="btn btn-primary" style={{ width: '100%', marginTop: '1.5rem' }}>
+            Continue to Items
           </button>
         </div>
-      </div>
+      )}
+
+      {step === 2 && (
+        <div className={styles.builderLayout}>
+          <div className={styles.selectionArea}>
+            <div className={styles.tabs}>
+              {TABS.map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  className={`${styles.tabBtn} ${activeTab === tab ? styles.activeTab : ''}`}
+                  onClick={() => setActiveTab(tab)}
+                >
+                  {tab}{selectedItems[tab] ? ' ✓' : ''}
+                </button>
+              ))}
+            </div>
+
+            <div className={styles.productGrid}>
+              <div className={styles.productCard} onClick={() => handleRemove(activeTab)}>
+                <div className={styles.nonePlaceholder}>Don&apos;t want this item</div>
+              </div>
+
+              {currentProducts.map((product) => {
+                const selected = selectedItems[activeTab]?._id === product._id;
+                return (
+                  <div
+                    key={product._id}
+                    className={`${styles.productCard} ${selected ? styles.selectedCard : ''}`}
+                    onClick={() => handleSelect(product)}
+                  >
+                    <div
+                      style={{
+                        height: '150px',
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                        backgroundColor: '#eee',
+                        backgroundImage: product.images?.[0] ? `url(${product.images[0]})` : 'none',
+                        borderRadius: '10px',
+                      }}
+                    ></div>
+                    <h4>{product.name}</h4>
+                    <p className={styles.price}>₹{product.price}</p>
+                    <button type="button" className={`btn ${selected ? 'btn-primary' : 'btn-outline'}`} style={{ width: '100%', marginTop: '0.5rem', padding: '0.5rem' }}>
+                      {selected ? 'Selected' : 'Add'}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+            {currentProducts.length === 0 && <p style={{ marginTop: '1rem', color: '#777' }}>No {activeTab.toLowerCase()} items available right now. You can mention what you want in the notes.</p>}
+
+            <div className={styles.notesBox}>
+              <label className={styles.fieldLabel}>Can&apos;t find something? Tell us what else you&apos;d like</label>
+              <textarea
+                rows="3"
+                value={otherItemsNote}
+                onChange={(e) => setOtherItemsNote(e.target.value)}
+                placeholder="e.g. add a handwritten card, a specific brand of chocolate, a scented candle..."
+                className={styles.notesInput}
+              />
+            </div>
+          </div>
+
+          <div className={styles.summaryArea}>
+            <h3>Your Hamper Summary</h3>
+            <p className={styles.meta}><strong>Occasion:</strong> {occasion}</p>
+            <div className={styles.summaryList}>
+              {Object.keys(selectedItems).length === 0 && <p>No items selected yet.</p>}
+              {Object.entries(selectedItems).map(([type, item]) => (
+                <div key={type} className={styles.summaryItem}>
+                  <span><strong>{type}:</strong> {item.name}</span>
+                  <span>₹{item.price}</span>
+                </div>
+              ))}
+            </div>
+            <hr style={{ margin: '1rem 0' }} />
+            <div className={styles.summaryItem}><span>Budget</span><span>₹{budgetNum}</span></div>
+            <div className={styles.totalRow}><span>Items total</span><span>₹{total}</span></div>
+            {overBudget && <p className={styles.overBudget}>This is ₹{total - budgetNum} over your budget.</p>}
+            {!overBudget && budgetNum > 0 && <p className={styles.meta}>₹{budgetNum - total} left in your budget.</p>}
+
+            <button type="button" onClick={handleProceed} className="btn btn-primary" style={{ width: '100%', marginTop: '1.25rem' }}>
+              Proceed to Checkout
+            </button>
+            <button type="button" onClick={() => setStep(1)} className="btn btn-outline" style={{ width: '100%', marginTop: '0.75rem' }}>
+              Back
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

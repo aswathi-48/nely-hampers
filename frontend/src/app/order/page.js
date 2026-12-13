@@ -1,33 +1,28 @@
 'use client';
 import { useState, useEffect, Suspense } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import styles from './order.module.css';
+
+const API = 'http://localhost:5000/api';
 
 function OrderForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const productId = searchParams.get('productId');
   const type = searchParams.get('type'); // 'custom' or null
+  const isCustom = type === 'custom';
+  const orderType = isCustom ? 'Custom' : 'Ready-Made';
 
-  const [orderType, setOrderType] = useState('Ready-Made');
-  const [cart, setCart] = useState(null); // { items: {}, budget: 0 } for custom, or product object for ready-made
+  const [user, setUser] = useState(null);
+  const [product, setProduct] = useState(null); // ready-made
+  const [quantity, setQuantity] = useState(1);
+  const [custom, setCustom] = useState(null); // { occasion, budget, items, otherItemsNote }
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [placed, setPlaced] = useState(null);
 
-  useEffect(() => {
-    const userInfo = JSON.parse(localStorage.getItem('userInfo') || 'null');
-    if (!userInfo || userInfo.role !== 'customer') {
-      const redirectTarget = type === 'custom' ? '/customize' : '/category';
-      const shouldLogin = window.confirm('Please log in to place or continue with your order. Would you like to log in now?');
-      if (shouldLogin) {
-        router.push(`/login?redirect=${encodeURIComponent(redirectTarget)}`);
-      } else {
-        router.push('/');
-      }
-      return;
-    }
-  }, [router, type]);
-
-  // Form states
   const [deliveryDate, setDeliveryDate] = useState('');
   const [recipientName, setRecipientName] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
@@ -37,134 +32,148 @@ function OrderForm() {
   const [contactPreference, setContactPreference] = useState('WhatsApp');
 
   useEffect(() => {
-    const fetchProductDetails = async () => {
+    const userInfo = JSON.parse(localStorage.getItem('userInfo') || 'null');
+    if (!userInfo || userInfo.role !== 'customer') {
+      const redirectTarget = isCustom ? '/customize' : '/category';
+      const shouldLogin = window.confirm('Please log in to place your order. Would you like to log in now?');
+      router.push(shouldLogin ? `/login?redirect=${encodeURIComponent(redirectTarget)}` : '/');
+      return;
+    }
+    setUser(userInfo);
+    if (userInfo.phone) setCustomerPhone(userInfo.phone);
+
+    const load = async () => {
       try {
-        if (type === 'custom') {
-          setOrderType('Custom');
-          const customOrder = localStorage.getItem('customOrder');
-          if (customOrder) {
-            setCart(JSON.parse(customOrder));
-          } else {
-            router.push('/customize');
-          }
-          setLoading(false);
+        if (isCustom) {
+          const saved = localStorage.getItem('customOrder');
+          if (!saved) return router.push('/customize');
+          setCustom(JSON.parse(saved));
         } else if (productId) {
-          setOrderType('Ready-Made');
-          const res = await fetch(`http://localhost:5000/api/products/${productId}`);
-          const data = await res.json();
-          setCart(data);
-          setLoading(false);
+          const res = await fetch(`${API}/products/${productId}`);
+          if (!res.ok) return router.push('/category');
+          setProduct(await res.json());
         } else {
-          // No product or custom selected
-          router.push('/category');
+          return router.push('/category');
         }
       } catch (err) {
         console.error(err);
+      } finally {
         setLoading(false);
       }
     };
-    fetchProductDetails();
-  }, [productId, type, router]);
+    load();
+  }, [productId, isCustom, router]);
+
+  const customItems = custom ? Object.values(custom.items || {}) : [];
+  const total = isCustom
+    ? customItems.reduce((s, p) => s + p.price, 0)
+    : (product?.price || 0) * quantity;
 
   const submitOrder = async (e) => {
     e.preventDefault();
-    const userInfo = JSON.parse(localStorage.getItem('userInfo') || 'null');
+    setError('');
+    setSubmitting(true);
 
-    if (!userInfo || userInfo.role !== 'customer') {
-      alert('Please register and log in as a customer before placing an order.');
-      router.push('/login?redirect=/category');
-      return;
-    }
-
-    const orderData = {
+    const body = {
       orderType,
       deliveryDate,
       recipientName,
       customerPhone,
       deliveryAddress,
       giftMessage,
-      specialInstructions: `Contact Preference: ${contactPreference}\n\n${specialInstructions}`,
+      specialInstructions,
+      contactPreference,
+      items: isCustom
+        ? customItems.map((p) => ({ product: p._id, quantity: 1 }))
+        : [{ product: product._id, quantity }],
     };
-
-    if (orderType === 'Custom') {
-      orderData.customItems = Object.values(cart.items).map(item => ({ product: item._id, quantity: 1 }));
-      orderData.totalAmount = cart.budget;
-      orderData.budget = cart.budget;
-    } else {
-      orderData.products = [{ product: cart._id, quantity: 1 }];
-      orderData.totalAmount = cart.price;
+    if (isCustom) {
+      body.occasion = custom.occasion;
+      body.budget = custom.budget;
+      body.otherItemsNote = custom.otherItemsNote;
     }
 
     try {
-      const headers = { 'Content-Type': 'application/json' };
-      if (userInfo && userInfo.token) {
-        headers.Authorization = `Bearer ${userInfo.token}`;
-      }
-
-      const res = await fetch('http://localhost:5000/api/orders', {
+      const res = await fetch(`${API}/orders`, {
         method: 'POST',
-        headers,
-        body: JSON.stringify(orderData)
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${user.token}` },
+        body: JSON.stringify(body),
       });
-
       const data = await res.json();
-      if (res.ok) {
-        // Generate WhatsApp message and redirect
-        let wpMessage = `Hi Nely Hampers,\n\nI would like to order a ${orderType} hamper.\n`;
-        if (userInfo) wpMessage += `Name: ${userInfo.name}\n`;
-        wpMessage += `Delivery Date: ${deliveryDate}\n`;
-        wpMessage += `Estimated Total: ₹${orderData.totalAmount}\n`;
-        
-        const wpUrl = `https://wa.me/910000000000?text=${encodeURIComponent(wpMessage)}`;
-        
-        if (orderType === 'Custom') {
-          localStorage.removeItem('customOrder');
-        }
+      if (!res.ok) throw new Error(data.message || 'Failed to place order');
 
-        window.open(wpUrl, '_blank');
-        router.push('/');
-      } else {
-        alert(data.message);
-      }
-    } catch (error) {
-      console.error(error);
-      alert('Failed to place order');
+      if (isCustom) localStorage.removeItem('customOrder');
+      setPlaced(data);
+      if (data.whatsappUrl) window.open(data.whatsappUrl, '_blank');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
     }
   };
 
   if (loading) return <div className="container section text-center">Loading checkout...</div>;
 
+  if (placed) {
+    return (
+      <div className="container section text-center">
+        <div className={styles.successCard}>
+          <div className={styles.tick}>✓</div>
+          <h1>Order Placed!</h1>
+          <p>Your order number is <strong>{placed.orderNumber}</strong>. We&apos;ll confirm it with you shortly.</p>
+          <p className={styles.hint}>A WhatsApp message with your order details has been prepared. If it didn&apos;t open, tap the button below and press send so we receive it instantly.</p>
+          <a href={placed.whatsappUrl} target="_blank" rel="noreferrer" className="btn btn-primary" style={{ margin: '1rem 0.5rem 0' }}>Send Order on WhatsApp</a>
+          <Link href="/account" className="btn btn-outline" style={{ margin: '1rem 0.5rem 0' }}>View My Orders</Link>
+        </div>
+      </div>
+    );
+  }
+
+  const today = new Date().toISOString().split('T')[0];
+
   return (
     <div className="container section">
       <h1 className="text-center" style={{ marginBottom: '2rem' }}>Complete Your Order</h1>
       <div className={styles.orderLayout}>
-        
         <div className={styles.summarySection}>
           <h3>Order Summary</h3>
-          {orderType === 'Custom' && cart && cart.items ? (
+          {isCustom && custom ? (
             <div>
               <p><strong>Type:</strong> Custom Hamper</p>
-              <ul>
-                {Object.entries(cart.items).map(([type, item]) => (
-                  <li key={type}>{type}: {item.name}</li>
+              <p><strong>Occasion:</strong> {custom.occasion}</p>
+              <p><strong>Budget:</strong> ₹{custom.budget}</p>
+              <ul className={styles.itemList}>
+                {Object.entries(custom.items || {}).map(([t, item]) => (
+                  <li key={t}><span>{t}: {item.name}</span><span>₹{item.price}</span></li>
                 ))}
               </ul>
-              <hr />
-              <p><strong>Total (or Budget):</strong> ₹{cart.budget || 'Not specified'}</p>
+              {custom.otherItemsNote && <p><strong>Other items requested:</strong> {custom.otherItemsNote}</p>}
+              <hr style={{ margin: '1rem 0' }} />
+              <p><strong>Items total:</strong> ₹{total}</p>
+              {total > custom.budget && <p style={{ color: '#d32f2f', fontSize: '0.9rem' }}>Above your ₹{custom.budget} budget — we&apos;ll confirm with you.</p>}
+              <Link href="/customize" className={styles.editLink}>Edit hamper</Link>
             </div>
           ) : (
-            cart && (
+            product && (
               <div>
                 <p><strong>Type:</strong> Ready-Made Hamper</p>
                 <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
-                  <img src={cart.images && cart.images[0] ? cart.images[0] : 'https://via.placeholder.com/100'} alt={cart.name} width="100" />
+                  {product.images?.[0] && <img src={product.images[0]} alt={product.name} width="100" style={{ borderRadius: '10px' }} />}
                   <div>
-                    <h4>{cart.name}</h4>
-                    <p>₹{cart.price}</p>
+                    <h4>{product.name}</h4>
+                    <p>₹{product.price}</p>
+                  </div>
+                </div>
+                <div className={styles.qtyRow}>
+                  <span>Quantity</span>
+                  <div className={styles.qty}>
+                    <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))}>−</button>
+                    <span>{quantity}</span>
+                    <button type="button" onClick={() => setQuantity((q) => Math.min(50, q + 1))}>+</button>
                   </div>
                 </div>
                 <hr style={{ margin: '1rem 0' }} />
-                <p><strong>Total:</strong> ₹{cart.price}</p>
+                <p><strong>Total:</strong> ₹{total}</p>
               </div>
             )
           )}
@@ -172,51 +181,52 @@ function OrderForm() {
 
         <div className={styles.formSection}>
           <form onSubmit={submitOrder} className={styles.orderForm}>
+            {user && <p className={styles.hint}>Ordering as <strong>{user.name}</strong></p>}
+            {error && <div className={styles.errorMsg}>{error}</div>}
+
             <div className={styles.formGroup}>
               <label>Recipient Name</label>
-              <input type="text" required value={recipientName} onChange={e => setRecipientName(e.target.value)} />
+              <input type="text" required value={recipientName} onChange={(e) => setRecipientName(e.target.value)} />
             </div>
-            
             <div className={styles.formGroup}>
               <label>Delivery Address</label>
-              <textarea required value={deliveryAddress} onChange={e => setDeliveryAddress(e.target.value)}></textarea>
+              <textarea required value={deliveryAddress} onChange={(e) => setDeliveryAddress(e.target.value)}></textarea>
             </div>
-
             <div className={styles.formGroup}>
               <label>Your Phone Number</label>
-              <input type="text" required value={customerPhone} onChange={e => setCustomerPhone(e.target.value)} placeholder="Enter your contact number" />
+              <input type="tel" required value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="Enter your contact number" />
             </div>
-
             <div className={styles.formGroup}>
               <label>Preferred Delivery Date</label>
-              <input type="date" required value={deliveryDate} onChange={e => setDeliveryDate(e.target.value)} />
+              <input type="date" required min={today} value={deliveryDate} onChange={(e) => setDeliveryDate(e.target.value)} />
             </div>
-
             <div className={styles.formGroup}>
               <label>Gift Message (Optional)</label>
-              <textarea value={giftMessage} onChange={e => setGiftMessage(e.target.value)} placeholder="Write a special message..."></textarea>
+              <textarea value={giftMessage} onChange={(e) => setGiftMessage(e.target.value)} placeholder="Write a special message..."></textarea>
             </div>
-
-            {orderType === 'Custom' && (
-              <div className={styles.formGroup}>
-                <label>Preferred Contact Method</label>
-                <select value={contactPreference} onChange={e => setContactPreference(e.target.value)} style={{ width: '100%', padding: '0.75rem', border: '1px solid #ccc', borderRadius: '4px' }}>
-                  <option value="WhatsApp">WhatsApp</option>
-                  <option value="Phone Call">Phone Call</option>
-                  <option value="Email">Email</option>
-                </select>
-              </div>
-            )}
-
             <div className={styles.formGroup}>
-              <label>{orderType === 'Custom' ? 'Customization Details / Description' : 'Special Instructions (Optional)'}</label>
-              <textarea rows="3" value={specialInstructions} onChange={e => setSpecialInstructions(e.target.value)} placeholder={orderType === 'Custom' ? 'Tell us exactly how you want your hamper customized (colors, ribbons, etc.)...' : ''} style={{ width: '100%', padding: '0.75rem', border: '1px solid #ccc', borderRadius: '4px' }}></textarea>
+              <label>Preferred Contact Method</label>
+              <select value={contactPreference} onChange={(e) => setContactPreference(e.target.value)} className={styles.select}>
+                <option value="WhatsApp">WhatsApp</option>
+                <option value="Phone Call">Phone Call</option>
+                <option value="Email">Email</option>
+              </select>
+            </div>
+            <div className={styles.formGroup}>
+              <label>{isCustom ? 'Customization Details' : 'Special Instructions (Optional)'}</label>
+              <textarea
+                rows="3"
+                value={specialInstructions}
+                onChange={(e) => setSpecialInstructions(e.target.value)}
+                placeholder={isCustom ? 'Colours, ribbons, packaging, or any other product you want included...' : ''}
+              ></textarea>
             </div>
 
-            <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>Place Order via WhatsApp</button>
+            <button type="submit" disabled={submitting} className="btn btn-primary" style={{ width: '100%' }}>
+              {submitting ? 'Placing order...' : 'Place Order'}
+            </button>
           </form>
         </div>
-
       </div>
     </div>
   );
@@ -224,7 +234,7 @@ function OrderForm() {
 
 export default function OrderPage() {
   return (
-    <Suspense fallback={<div>Loading checkout...</div>}>
+    <Suspense fallback={<div className="container section text-center">Loading checkout...</div>}>
       <OrderForm />
     </Suspense>
   );
