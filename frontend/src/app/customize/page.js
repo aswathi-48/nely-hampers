@@ -27,6 +27,20 @@ export default function CustomizeHamper() {
       return;
     }
 
+    // "Edit hamper" from checkout: restore the previous selections and return to step 2
+    if (new URLSearchParams(window.location.search).get('edit') === '1') {
+      try {
+        const saved = JSON.parse(localStorage.getItem('customOrder') || 'null');
+        if (saved) {
+          setOccasion(saved.occasion || '');
+          setBudget(saved.budget ? String(saved.budget) : '');
+          setSelectedItems(saved.items || {});
+          setOtherItemsNote(saved.otherItemsNote || '');
+          setStep(2);
+        }
+      } catch {}
+    }
+
     const load = async () => {
       try {
         const [catRes, prodRes] = await Promise.all([

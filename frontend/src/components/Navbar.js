@@ -11,12 +11,10 @@ export default function Navbar() {
   const [user, setUser] = useState(null);
 
   useEffect(() => {
-    // Check if user is logged in
+    // Re-read the session on every route change so the navbar updates right after login/logout
     const storedUser = localStorage.getItem('userInfo');
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
-    }
-  }, []);
+    setUser(storedUser ? JSON.parse(storedUser) : null);
+  }, [pathname]);
 
   const handleProtectedAction = (path) => {
     const isAllowed = requireCustomerLogin(router, path, {

@@ -151,7 +151,7 @@ function OrderForm() {
               <hr style={{ margin: '1rem 0' }} />
               <p><strong>Items total:</strong> ₹{total}</p>
               {total > custom.budget && <p style={{ color: '#d32f2f', fontSize: '0.9rem' }}>Above your ₹{custom.budget} budget — we&apos;ll confirm with you.</p>}
-              <Link href="/customize" className={styles.editLink}>Edit hamper</Link>
+              <Link href="/customize?edit=1" className={styles.editLink}>Edit hamper</Link>
             </div>
           ) : (
             product && (
