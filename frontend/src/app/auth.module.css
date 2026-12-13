@@ -9,8 +9,9 @@
 .authCard {
   background: #fff;
   padding: 3rem;
-  border-radius: 8px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  border-radius: 20px;
+  box-shadow: var(--shadow-soft);
+  border-top: 4px solid var(--color-gold);
   width: 100%;
   max-width: 450px;
 }
@@ -33,16 +34,19 @@
 
 .formGroup input {
   width: 100%;
-  padding: 0.75rem;
+  padding: 0.8rem 1rem;
   border: 1px solid #ddd;
-  border-radius: 4px;
+  border-radius: 10px;
   font-family: var(--font-sans);
   font-size: 1rem;
+  background: #fdfcf9;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .formGroup input:focus {
   outline: none;
   border-color: var(--color-gold);
+  box-shadow: 0 0 0 3px rgba(199, 169, 107, 0.2);
 }
 
 .submitBtn {
@@ -54,7 +58,7 @@
   color: #d32f2f;
   background: #fdeaea;
   padding: 0.75rem;
-  border-radius: 4px;
+  border-radius: 10px;
   margin-bottom: 1rem;
   font-size: 0.9rem;
 }
@@ -66,6 +70,6 @@
 }
 
 .redirect a {
-  color: var(--color-gold);
+  color: var(--color-gold-dark);
   font-weight: 600;
 }

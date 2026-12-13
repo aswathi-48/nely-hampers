@@ -75,7 +75,7 @@ export default function Home() {
           <div className={styles.aboutRight}>
             <h2>Our Story</h2>
             <p><strong>"Every gift carries a feeling. We simply help you present it beautifully."</strong></p>
-            <p>At The Hamper, we believe that giving a gift should be as joyful as receiving one. We carefully curate the finest products and elegantly package them to create unforgettable unboxing experiences for your loved ones.</p>
+            <p>At Nely Hampers, we believe that giving a gift should be as joyful as receiving one. We carefully curate the finest products and elegantly package them to create unforgettable unboxing experiences for your loved ones.</p>
             <Link href="/about" className="btn btn-primary" style={{ marginTop: '1.5rem' }}>Read More</Link>
           </div>
         </div>

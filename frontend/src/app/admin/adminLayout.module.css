@@ -1,12 +1,16 @@
 .adminContainer {
   display: flex;
   min-height: 100vh;
-  background-color: #f4f6f8;
+  background-color: #f3f1ea;
 }
 
 .sidebar {
   width: 250px;
-  background: var(--color-olive);
+  background: linear-gradient(180deg, var(--color-olive), #38422f);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  flex-shrink: 0;
   color: #fff;
   display: flex;
   flex-direction: column;
@@ -32,8 +36,9 @@
 }
 
 .sidebarNav a {
-  padding: 1rem 1.5rem;
+  padding: 0.85rem 1.5rem;
   color: #e0e0e0;
+  border-left: 4px solid transparent;
   transition: all 0.2s;
 }
 
@@ -60,6 +65,7 @@
 
 .mainContent {
   flex: 1;
-  padding: 2rem;
+  padding: 2.5rem;
   overflow-y: auto;
+  min-width: 0;
 }

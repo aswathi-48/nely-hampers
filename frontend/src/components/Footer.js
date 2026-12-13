@@ -6,7 +6,7 @@ export default function Footer() {
   return (
     <footer className={styles.footer}>
       <div className={styles.container}>
-        <div className={styles.brand}>The Hamper</div>
+        <div className={styles.brand}>Nely Hampers</div>
         <p className={styles.tagline}>Curating luxury gifting experiences for every occasion. Bringing your romantic and elegant visions to life.</p>
         
         <div className={styles.socials}>
@@ -36,7 +36,7 @@ export default function Footer() {
 
         <div className={styles.divider}></div>
         
-        <p className={styles.copyright}>&copy; {new Date().getFullYear()} The Hamper. All rights reserved.</p>
+        <p className={styles.copyright}>&copy; {new Date().getFullYear()} Nely Hampers. All rights reserved.</p>
       </div>
     </footer>
   );
