@@ -1,3 +1,4 @@
+import Order from '../models/Order.js';
 import User from '../models/User.js';
 import generateToken from '../utils/generateToken.js';
 import bcrypt from 'bcryptjs';
@@ -134,8 +135,10 @@ export const getUserProfile = async (req, res) => {
 // @access  Private/Admin
 export const getAllUsers = async (req, res) => {
   try {
-    const users = await User.find({ role: 'customer' }).select('-passwordHash');
-    res.json(users);
+    const users = await User.find({ role: 'customer' }).select('-passwordHash').lean();
+    const counts = await Order.aggregate([{ $group: { _id: '$customer', count: { $sum: 1 } } }]);
+    const byCustomer = new Map(counts.map((c) => [String(c._id), c.count]));
+    res.json(users.map((u) => ({ ...u, orderCount: byCustomer.get(String(u._id)) || 0 })));
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

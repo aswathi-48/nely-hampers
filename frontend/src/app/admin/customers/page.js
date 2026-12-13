@@ -47,7 +47,7 @@ export default function AdminCustomers() {
                 <td>{c.email}</td>
                 <td>{c.phone}</td>
                 <td>{new Date(c.createdAt).toLocaleDateString()}</td>
-                <td>0</td>
+                <td>{c.orderCount ?? 0}</td>
               </tr>
             ))}
             {customers.length === 0 && (

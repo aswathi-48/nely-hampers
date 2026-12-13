@@ -50,6 +50,10 @@ export const updateEnquiryStatus = async (req, res) => {
     const enquiry = await Enquiry.findById(req.params.id);
 
     if (enquiry) {
+      const allowed = Enquiry.schema.path('status').enumValues;
+      if (req.body.status && !allowed.includes(req.body.status)) {
+        return res.status(400).json({ message: `Invalid status. Allowed: ${allowed.join(', ')}` });
+      }
       enquiry.status = req.body.status || enquiry.status;
       const updatedEnquiry = await enquiry.save();
       res.json(updatedEnquiry);

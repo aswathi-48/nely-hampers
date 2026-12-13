@@ -134,6 +134,10 @@ export const updateOrderStatus = async (req, res) => {
     const order = await Order.findById(req.params.id);
 
     if (order) {
+      const allowed = Order.schema.path('status').enumValues;
+      if (req.body.status && !allowed.includes(req.body.status)) {
+        return res.status(400).json({ message: `Invalid status. Allowed: ${allowed.join(', ')}` });
+      }
       order.status = req.body.status || order.status;
       const updatedOrder = await order.save();
       res.json(updatedOrder);
