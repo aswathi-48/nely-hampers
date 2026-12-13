@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import styles from './category.module.css';
+import { API_URL } from '@/utils/api';
 
 export default function CategoryList() {
   const [categories, setCategories] = useState([]);
@@ -11,7 +12,7 @@ export default function CategoryList() {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const res = await fetch('http://localhost:5000/api/categories');
+        const res = await fetch(`${API_URL}/api/categories`);
         const data = await res.json();
         // An API/database failure returns an error object, not a list
         if (!res.ok || !Array.isArray(data)) throw new Error(data?.message || 'Could not load categories');

@@ -3,8 +3,9 @@ import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import styles from './order.module.css';
+import { API_URL } from '@/utils/api';
 
-const API = 'http://localhost:5000/api';
+const API = `${API_URL}/api`;
 
 function OrderForm() {
   const router = useRouter();
@@ -93,6 +94,9 @@ function OrderForm() {
       body.otherItemsNote = custom.otherItemsNote;
     }
 
+    // Open the WhatsApp tab during the click itself; browsers may block it after the request
+    const chatTab = window.open('', '_blank');
+
     try {
       const res = await fetch(`${API}/orders`, {
         method: 'POST',
@@ -104,8 +108,14 @@ function OrderForm() {
 
       if (isCustom) localStorage.removeItem('customOrder');
       setPlaced(data);
-      if (data.whatsappUrl) window.open(data.whatsappUrl, '_blank');
+      if (chatTab && data.whatsappUrl) {
+        chatTab.opener = null;
+        chatTab.location.href = data.whatsappUrl;
+      } else {
+        chatTab?.close();
+      }
     } catch (err) {
+      chatTab?.close();
       setError(err.message);
     } finally {
       setSubmitting(false);

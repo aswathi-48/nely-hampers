@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import styles from './account.module.css';
+import { API_URL } from '@/utils/api';
 
 const pillClass = (status) => {
   const key = String(status || '').replace(/\s/g, '');
@@ -21,7 +22,7 @@ export default function AccountPage() {
       router.replace('/login?redirect=/account');
       return;
     }
-    fetch('http://localhost:5000/api/auth/me', {
+    fetch(`${API_URL}/api/auth/me`, {
       headers: { Authorization: `Bearer ${stored.token}` },
     })
       .then(async (res) => {
@@ -30,7 +31,7 @@ export default function AccountPage() {
         setProfile(data);
       })
       .catch((err) => setError(err.message));
-    fetch('http://localhost:5000/api/orders/my', {
+    fetch(`${API_URL}/api/orders/my`, {
       headers: { Authorization: `Bearer ${stored.token}` },
     })
       .then((res) => (res.ok ? res.json() : []))

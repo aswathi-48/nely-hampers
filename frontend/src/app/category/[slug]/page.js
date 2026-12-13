@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { requireCustomerLogin } from '@/utils/auth';
 import styles from '../category.module.css';
+import { API_URL } from '@/utils/api';
 
 export default function CategoryProducts({ params }) {
   const resolvedParams = use(params);
@@ -19,7 +20,7 @@ export default function CategoryProducts({ params }) {
       try {
         setLoading(true);
         setFailed(false);
-        const catRes = await fetch('http://localhost:5000/api/categories');
+        const catRes = await fetch(`${API_URL}/api/categories`);
         const categories = await catRes.json();
         if (!catRes.ok || !Array.isArray(categories)) throw new Error(categories?.message || 'Could not load categories');
         const category = categories.find(c => c.slug?.toLowerCase() === slug?.toLowerCase());
@@ -31,7 +32,7 @@ export default function CategoryProducts({ params }) {
         }
 
         setCategoryName(category.name);
-        const prodRes = await fetch(`http://localhost:5000/api/products?category=${category._id}&productType=Ready-Made`);
+        const prodRes = await fetch(`${API_URL}/api/products?category=${category._id}&productType=Ready-Made`);
         const prodData = await prodRes.json();
         if (!prodRes.ok || !Array.isArray(prodData)) throw new Error(prodData?.message || 'Could not load hampers');
         setProducts(prodData.filter(p => p.isAvailable));

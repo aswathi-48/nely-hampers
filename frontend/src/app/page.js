@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import styles from './page.module.css';
 import { requireCustomerLogin } from '../utils/auth';
+import { API_URL } from '@/utils/api';
 
-const API = 'http://localhost:5000/api';
+const API = `${API_URL}/api`;
 
 // Shown until (or if) the categories load from the API.
 const FALLBACK_OCCASIONS = [

@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import styles from './contact.module.css';
+import { API_URL } from '@/utils/api';
 
 export default function ContactUs() {
   const [formData, setFormData] = useState({
@@ -16,7 +17,7 @@ export default function ContactUs() {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await fetch('http://localhost:5000/api/enquiries', {
+      const res = await fetch(`${API_URL}/api/enquiries`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

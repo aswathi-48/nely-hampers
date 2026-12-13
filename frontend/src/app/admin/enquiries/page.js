@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
 import styles from '../dashboard/dashboard.module.css';
+import { API_URL } from '@/utils/api';
 
-const API = 'http://localhost:5000/api/enquiries';
+const API = `${API_URL}/api/enquiries`;
 const STATUSES = ['New', 'Contacted', 'In Progress', 'Converted', 'Closed'];
 
 const authHeaders = () => {

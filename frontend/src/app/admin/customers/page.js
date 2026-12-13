@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import styles from '../dashboard/dashboard.module.css';
+import { API_URL } from '@/utils/api';
 
 export default function AdminCustomers() {
   const [customers, setCustomers] = useState([]);
@@ -10,7 +11,7 @@ export default function AdminCustomers() {
     const fetchCustomers = async () => {
       try {
         const userInfo = JSON.parse(localStorage.getItem('userInfo'));
-        const res = await fetch('http://localhost:5000/api/auth/users', {
+        const res = await fetch(`${API_URL}/api/auth/users`, {
           headers: { Authorization: `Bearer ${userInfo.token}` }
         });
         const data = await res.json();

@@ -2,8 +2,9 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from './customize.module.css';
+import { API_URL } from '@/utils/api';
 
-const API = 'http://localhost:5000/api';
+const API = `${API_URL}/api`;
 const TABS = ['Box', 'Chocolate', 'Dress', 'Flower', 'Perfume', 'Teddy', 'Skincare', 'Accessories', 'Other'];
 
 export default function CustomizeHamper() {

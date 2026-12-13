@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
 import styles from '../dashboard/dashboard.module.css';
+import { API_URL } from '@/utils/api';
 
-const API = 'http://localhost:5000/api';
+const API = `${API_URL}/api`;
 const STATUSES = ['New', 'Contacted', 'Confirmed', 'Preparing', 'Ready', 'Delivered', 'Cancelled'];
 
 // wa.me needs the country code; assume India (+91) for bare 10-digit numbers

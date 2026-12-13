@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
 import styles from '../dashboard/dashboard.module.css';
+import { API_URL } from '@/utils/api';
 
-const API = 'http://localhost:5000/api/reviews';
+const API = `${API_URL}/api/reviews`;
 
 const authHeaders = () => {
   const userInfo = JSON.parse(localStorage.getItem('userInfo') || 'null');

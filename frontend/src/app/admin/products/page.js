@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import styles from '../dashboard/dashboard.module.css';
+import { API_URL } from '@/utils/api';
 
 export default function AdminProducts() {
   const [products, setProducts] = useState([]);
@@ -18,7 +19,7 @@ export default function AdminProducts() {
 
   const fetchData = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/products?isCustomizable=true');
+      const res = await fetch(`${API_URL}/api/products?isCustomizable=true`);
       const data = await res.json();
       setProducts(data || []);
     } catch (error) {
@@ -43,7 +44,7 @@ export default function AdminProducts() {
 
     try {
       const userInfo = JSON.parse(localStorage.getItem('userInfo') || 'null');
-      const res = await fetch('http://localhost:5000/api/upload', {
+      const res = await fetch(`${API_URL}/api/upload`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${userInfo?.token}` },
         body: formData,
@@ -71,7 +72,7 @@ export default function AdminProducts() {
 
     try {
       const userInfo = JSON.parse(localStorage.getItem('userInfo') || 'null');
-      const res = await fetch('http://localhost:5000/api/upload', {
+      const res = await fetch(`${API_URL}/api/upload`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${userInfo?.token}` },
         body: formData,
@@ -101,7 +102,7 @@ export default function AdminProducts() {
         isCustomizable: true
       };
       
-      const res = await fetch('http://localhost:5000/api/products', {
+      const res = await fetch(`${API_URL}/api/products`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -147,7 +148,7 @@ export default function AdminProducts() {
         isCustomizable: true
       };
       
-      const res = await fetch(`http://localhost:5000/api/products/${editingProduct}`, {
+      const res = await fetch(`${API_URL}/api/products/${editingProduct}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

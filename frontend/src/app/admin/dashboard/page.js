@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import styles from './dashboard.module.css';
+import { API_URL } from '@/utils/api';
 
 export default function AdminDashboard() {
   const [orders, setOrders] = useState([]);
@@ -14,8 +15,8 @@ export default function AdminDashboard() {
         const headers = { Authorization: `Bearer ${userInfo.token}` };
 
         const [orderRes, enqRes] = await Promise.all([
-          fetch('http://localhost:5000/api/orders', { headers }),
-          fetch('http://localhost:5000/api/enquiries', { headers })
+          fetch(`${API_URL}/api/orders`, { headers }),
+          fetch(`${API_URL}/api/enquiries`, { headers })
         ]);
 
         const orderData = await orderRes.json();
