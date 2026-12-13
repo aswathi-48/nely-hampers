@@ -1,6 +1,7 @@
 import Order from '../models/Order.js';
 import Product from '../models/Product.js';
 import { buildOrderMessage, buildWhatsAppUrl } from '../utils/orderMessage.js';
+import { notifyOrderByEmail } from '../utils/mailer.js';
 
 // @desc    Create new order (customers only; prices are always taken from the database)
 // @route   POST /api/orders
@@ -71,6 +72,8 @@ export const createOrder = async (req, res) => {
 
     const createdOrder = await order.save();
     const message = buildOrderMessage(createdOrder, req.user);
+    // Email the owner in the background; a mail failure never affects the customer's order
+    notifyOrderByEmail(createdOrder, req.user);
     res.status(201).json({
       ...createdOrder.toObject(),
       whatsappMessage: message,
