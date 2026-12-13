@@ -8,6 +8,7 @@
         "dev": "nodemon server.js",
         "seed:admin": "node seedAdmin.js",
         "seed:data": "node seedData.js",
+        "mail:test": "node sendTestEmail.js",
         "test": "echo \"Error: no test specified\" && exit 1"
     },
     "keywords": [],

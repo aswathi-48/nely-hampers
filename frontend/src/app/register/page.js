@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import styles from '../auth.module.css';
+import AuthAside from '../../components/AuthAside';
 
 export default function Register() {
   const router = useRouter();
@@ -56,6 +57,8 @@ export default function Register() {
 
   return (
     <div className={styles.authContainer}>
+      <div className={styles.authShell}>
+      <AuthAside eyebrow="Join us" title={<>Gifting made <em>effortless</em></>} points={['Order ready-made or custom hampers', 'Get order updates on WhatsApp', 'Keep every order in your account']} />
       <div className={styles.authCard}>
         <h2 className={styles.title}>Create an Account</h2>
         {error && <div className={styles.errorMsg}>{error}</div>}
@@ -119,6 +122,7 @@ export default function Register() {
         <div className={styles.redirect}>
           Already have an account? <Link href="/login">Login</Link>
         </div>
+      </div>
       </div>
     </div>
   );

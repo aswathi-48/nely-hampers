@@ -3,6 +3,7 @@ import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import styles from '../auth.module.css';
+import AuthAside from '../../components/AuthAside';
 
 function LoginForm() {
   const router = useRouter();
@@ -48,6 +49,8 @@ function LoginForm() {
 
   return (
     <div className={styles.authContainer}>
+      <div className={styles.authShell}>
+      <AuthAside eyebrow="Welcome back" title={<>Pick up where you <em>left off</em></>} points={['Track your orders in one place', 'Reorder a favourite hamper', 'Build custom hampers in minutes']} />
       <div className={styles.authCard}>
         <h2 className={styles.title}>Welcome Back</h2>
         {error && <div className={styles.errorMsg}>{error}</div>}
@@ -79,6 +82,7 @@ function LoginForm() {
         <div className={styles.redirect}>
           Don't have an account? <Link href="/register">Register</Link>
         </div>
+      </div>
       </div>
     </div>
   );

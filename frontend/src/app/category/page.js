@@ -23,25 +23,36 @@ export default function CategoryList() {
     fetchCategories();
   }, []);
 
-  if (loading) return <div className="container section text-center">Loading categories...</div>;
-
   return (
-    <div className="container section">
-      <h1 className="text-center" style={{ marginBottom: '3rem' }}>Shop by Category</h1>
-      <div className={styles.grid}>
-        {categories.filter(c => c.isActive).map(category => (
-          <div key={category._id} className={styles.card}>
-            <div 
-              className={styles.image} 
-              style={{ backgroundColor: '#e0c9a3', backgroundImage: `${category.image ? `url(${category.image})` : 'none'}` }}
-            ></div>
-            <h3>{category.name}</h3>
-            <p>{category.description}</p>
-            <Link href={`/category/${category.slug}`} className="btn btn-primary" style={{ marginTop: '1rem' }}>
-              View Hampers
-            </Link>
+    <div>
+      <header className="page-hero">
+        <span className="eyebrow">Our collection</span>
+        <h1>Shop by <em>category</em></h1>
+        <p className="lead">Choose an occasion and browse hampers made for it.</p>
+      </header>
+
+      <div className={`container section ${styles.wrap}`}>
+        {loading ? (
+          <div className={styles.state}>Loading categories…</div>
+        ) : categories.filter(c => c.isActive).length === 0 ? (
+          <div className={styles.state}>No categories available yet.</div>
+        ) : (
+          <div className={styles.grid}>
+            {categories.filter(c => c.isActive).map(category => (
+              <Link key={category._id} href={`/category/${category.slug}`} className={styles.card}>
+                <div
+                  className={styles.image}
+                  style={{ backgroundImage: category.image ? `url(${category.image})` : 'none' }}
+                />
+                <div className={styles.body}>
+                  <h3>{category.name}</h3>
+                  <p>{category.description}</p>
+                  <span className="btn btn-outline btn-block">View hampers</span>
+                </div>
+              </Link>
+            ))}
           </div>
-        ))}
+        )}
       </div>
     </div>
   );

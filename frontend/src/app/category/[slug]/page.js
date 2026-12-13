@@ -47,35 +47,54 @@ export default function CategoryProducts({ params }) {
     }
   }, [slug]);
 
-  if (loading) return <div className="container section text-center">Loading products...</div>;
-
   return (
-    <div className="container section">
-      <h1 className="text-center" style={{ marginBottom: '3rem' }}>{categoryName || 'Category'} Hampers</h1>
-      {products.length === 0 ? (
-        <div className="text-center">No products found in this category.</div>
-      ) : (
-        <div className={styles.grid}>
-          {products.map(product => (
-            <div key={product._id} className={styles.card}>
-              <div className={styles.image} style={{ backgroundColor: '#eee', backgroundImage: product.images?.[0] ? `url(${product.images[0]})` : 'none' }}></div>
-              <h3>{product.name}</h3>
-              <p style={{ color: 'var(--color-gold-dark)', fontWeight: '600', fontSize: '1.2rem', margin: '0.5rem 0' }}>₹{product.price}</p>
-              <button
-                type="button"
-                className="btn btn-primary"
-                style={{ width: '100%' }}
-                onClick={() => requireCustomerLogin(router, `/order?productId=${product._id}`, {
-                  message: 'Please log in to place an order.',
-                  fallbackPath: '/category',
-                })}
-              >
-                Order Now
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
+    <div>
+      <header className="page-hero">
+        <span className="eyebrow">Ready-made hampers</span>
+        <h1>{categoryName || 'Category'} <em>hampers</em></h1>
+        <p className="lead">Pick a hamper, choose a quantity at checkout and we&apos;ll take care of the rest.</p>
+      </header>
+
+      <div className={`container section ${styles.wrap}`}>
+        <Link href="/category" className={styles.backLink}>← All categories</Link>
+
+        {loading ? (
+          <div className={styles.state}>Loading hampers…</div>
+        ) : products.length === 0 ? (
+          <div className={styles.emptyCard}>
+            <h3>Nothing here just yet</h3>
+            <p>We&apos;re still curating hampers for this occasion. You can build a custom one in the meantime.</p>
+            <Link href="/customize" className="btn btn-primary">Build a custom hamper</Link>
+          </div>
+        ) : (
+          <div className={styles.grid}>
+            {products.map(product => (
+              <div key={product._id} className={styles.card}>
+                <div
+                  className={styles.image}
+                  style={{ backgroundImage: product.images?.[0] ? `url(${product.images[0]})` : 'none' }}
+                >
+                  <span className={styles.tag}>{categoryName}</span>
+                </div>
+                <div className={styles.body}>
+                  <h3>{product.name}</h3>
+                  <div className={styles.price}>₹{Number(product.price).toLocaleString('en-IN')}</div>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-block"
+                    onClick={() => requireCustomerLogin(router, `/order?productId=${product._id}`, {
+                      message: 'Please log in to place an order.',
+                      fallbackPath: '/category',
+                    })}
+                  >
+                    Order now
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

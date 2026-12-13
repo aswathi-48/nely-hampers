@@ -53,7 +53,10 @@ export default function Navbar() {
   return (
     <nav className={styles.navbar}>
       <div className={styles.logo}>
-        <Link href="/">Nely Hampers</Link>
+        <Link href="/">
+          <span className={styles.logoMark} aria-hidden="true">N</span>
+          <span>Nely <em>Hampers</em></span>
+        </Link>
       </div>
       <button
         type="button"
@@ -69,10 +72,20 @@ export default function Navbar() {
       </button>
       <div id="primary-menu" className={`${styles.menu} ${menuOpen ? styles.menuOpen : ''}`}>
       <div className={styles.navLinks}>
-        <Link href="/">Home</Link>
-        <Link href="/about">About Us</Link>
-        <Link href="/category">Hampers</Link>
-        <Link href="/contact">Contact Us</Link>
+        {[
+          ['/', 'Home'],
+          ['/about', 'About Us'],
+          ['/category', 'Hampers'],
+          ['/contact', 'Contact Us'],
+        ].map(([href, label]) => (
+          <Link
+            key={href}
+            href={href}
+            className={(href === '/' ? pathname === '/' : pathname?.startsWith(href)) ? styles.active : ''}
+          >
+            {label}
+          </Link>
+        ))}
       </div>
       <div className={styles.authLinks}>
         {user ? (
@@ -89,7 +102,7 @@ export default function Navbar() {
         )}
         <button
           type="button"
-          className="btn btn-primary"
+          className="btn btn-gold"
           onClick={() => handleProtectedAction('/category')}
         >
           Order Now

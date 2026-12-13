@@ -5,91 +5,93 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.5rem;
-  padding: 1rem 2.5rem;
-  background-color: rgba(250, 247, 240, 0.88);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(70, 82, 61, 0.1);
+  gap: 1.5rem;
+  padding: 0.9rem var(--page-pad);
+  background-color: rgba(250, 247, 240, 0.9);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--color-line);
 }
 
-.logo {
+/* ── logo ── */
+.logo a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
   font-family: var(--font-serif);
-  font-size: 1.7rem;
-  font-weight: 700;
-  color: var(--color-olive);
-  letter-spacing: 0.01em;
-}
-
-.navLinks {
-  display: flex;
-  gap: 2rem;
-  align-items: center;
-}
-
-.navLinks a {
-  position: relative;
-  font-size: 0.95rem;
-  color: var(--color-charcoal);
-  padding: 0.25rem 0;
-  transition: color 0.25s;
-}
-
-.navLinks a::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -2px;
-  width: 0;
-  height: 2px;
-  background: var(--color-gold);
-  transition: width 0.25s ease;
-}
-
-.navLinks a:hover { color: var(--color-olive); }
-.navLinks a:hover::after { width: 100%; }
-
-.authLinks {
-  display: flex;
-  gap: 1.1rem;
-  align-items: center;
-  font-size: 0.95rem;
-}
-
-.authLinks a:hover { color: var(--color-gold-dark); }
-
-.userName {
+  font-size: 1.45rem;
   font-weight: 600;
   color: var(--color-olive);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.logo em { font-style: italic; color: var(--color-gold-dark); font-weight: 500; }
+.logoMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50% 50% 50% 8px;
+  background: var(--color-olive);
+  color: var(--color-gold);
+  font-size: 1.1rem;
+  font-weight: 600;
 }
 
+/* ── centre links ── */
+.navLinks {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  padding: 0.3rem;
+  background: var(--color-sand);
+  border-radius: 999px;
+}
+.navLinks a {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--color-charcoal);
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  transition: background-color 0.25s, color 0.25s;
+}
+.navLinks a:hover { color: var(--color-olive); background: rgba(70, 82, 61, 0.08); }
+.navLinks a.active { background: var(--color-olive); color: var(--color-cream); }
+
+/* ── right side ── */
+.authLinks {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.authLinks a:hover { color: var(--color-gold-dark); }
+.userName { font-weight: 600; color: var(--color-olive); }
 .logoutBtn {
   background: none;
   border: none;
-  color: var(--color-charcoal);
-  cursor: pointer;
-  font-size: 0.95rem;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
 }
-
 .logoutBtn:hover { color: var(--color-gold-dark); }
 
-@media (max-width: 1100px) {
-  .navbar { padding: 0.8rem 1.25rem; gap: 0.5rem 1rem; }
-  .navLinks { gap: 1.25rem; }
-  .authLinks { gap: 0.75rem; }
-}
-
-/* Wrapper is invisible on desktop so the original flex layout is unchanged */
+/* Wrapper is invisible on desktop so the flex layout above applies */
 .menu { display: contents; }
 .menuToggle { display: none; }
 
+@media (max-width: 1100px) {
+  .navbar { gap: 0.75rem; }
+  .navLinks a { padding: 0.5rem 0.85rem; }
+  .authLinks { gap: 0.75rem; }
+  .userName { display: none; }
+}
+
 @media (max-width: 900px) {
-  .navbar {
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    padding: 0.7rem 1.25rem;
-  }
-  .logo { font-size: 1.45rem; }
+  .navbar { padding: 0.7rem var(--page-pad); }
+  .logo a { font-size: 1.3rem; }
+  .logoMark { width: 32px; height: 32px; }
 
   .menuToggle {
     display: flex;
@@ -98,11 +100,10 @@
     gap: 5px;
     width: 44px;
     height: 44px;
-    padding: 0 10px;
-    background: none;
-    border: 1px solid rgba(70, 82, 61, 0.25);
-    border-radius: 12px;
-    cursor: pointer;
+    padding: 0 11px;
+    background: var(--color-sand);
+    border: none;
+    border-radius: 50%;
   }
   .bar {
     display: block;
@@ -124,27 +125,20 @@
     right: 0;
     flex-direction: column;
     gap: 1rem;
-    padding: 1.25rem;
-    background: #faf7f0;
-    border-bottom: 1px solid rgba(70, 82, 61, 0.15);
-    box-shadow: 0 14px 24px rgba(40, 45, 30, 0.12);
+    padding: 1.25rem var(--page-pad) 1.5rem;
+    background: var(--color-cream);
+    border-bottom: 1px solid var(--color-line);
+    box-shadow: 0 18px 30px rgba(40, 45, 30, 0.12);
     max-height: calc(100vh - 70px);
     overflow-y: auto;
   }
   .menuOpen { display: flex; }
 
-  .navLinks { flex-direction: column; align-items: stretch; gap: 0; width: 100%; }
-  .navLinks a { padding: 0.85rem 0.25rem; font-size: 1.05rem; border-bottom: 1px solid rgba(70, 82, 61, 0.1); }
-  .navLinks a::after { display: none; }
+  .navLinks { flex-direction: column; align-items: stretch; gap: 0.15rem; width: 100%; padding: 0.4rem; border-radius: var(--radius); }
+  .navLinks a { padding: 0.8rem 1rem; font-size: 1rem; border-radius: var(--radius-sm); }
 
-  .authLinks {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.25rem;
-    width: 100%;
-    font-size: 1.05rem;
-  }
-  .authLinks a, .logoutBtn { padding: 0.7rem 0.25rem; text-align: left; font-size: 1.05rem; }
-  .authLinks .userName { padding: 0.5rem 0.25rem; }
+  .authLinks { flex-direction: column; align-items: stretch; gap: 0.15rem; width: 100%; font-size: 1rem; }
+  .authLinks a, .logoutBtn { padding: 0.7rem 0.25rem; text-align: left; font-size: 1rem; }
+  .authLinks .userName { display: block; padding: 0.5rem 0.25rem; }
   .authLinks :global(.btn) { margin-top: 0.5rem; width: 100%; }
 }

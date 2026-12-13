@@ -1,116 +1,171 @@
+/* ───────────────────────── Design tokens ─────────────────────────
+   Palette is unchanged: cream, sage, olive, gold, charcoal. */
 :root {
   --color-cream: #FAF7F0;
   --color-sage: #87977A;
   --color-olive: #46523D;
   --color-gold: #C7A96B;
   --color-charcoal: #292A26;
-  
+
+  /* derived tints */
+  --color-olive-deep: #343D2D;
+  --color-sand: #F2ECDC;
+  --color-gold-dark: #A98B4F;
+  --color-gold-soft: #EFE3C8;
+  --color-sage-soft: #E4E9DD;
+  --color-line: rgba(70, 82, 61, 0.14);
+  --color-muted: #6E6F66;
+
   --font-serif: var(--font-display), 'Playfair Display', Georgia, serif;
   --font-sans: var(--font-primary), 'Inter', system-ui, sans-serif;
-  --color-gold-dark: #A98B4F;
-  --shadow-soft: 0 8px 30px rgba(41, 42, 38, 0.08);
-  --shadow-lift: 0 18px 40px rgba(41, 42, 38, 0.14);
-  --radius: 14px;
+
+  --radius-sm: 12px;
+  --radius: 20px;
+  --radius-lg: 32px;
+
+  --shadow-soft: 0 10px 34px rgba(41, 42, 38, 0.07);
+  --shadow-lift: 0 22px 48px rgba(41, 42, 38, 0.14);
+
+  --page-pad: clamp(1.25rem, 4vw, 2.5rem);
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-}
+* { box-sizing: border-box; padding: 0; margin: 0; }
+
+html { scroll-behavior: smooth; }
 
 body {
   background-color: var(--color-cream);
   color: var(--color-charcoal);
   font-family: var(--font-sans);
+  font-size: 16px;
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
 }
 
-html { scroll-behavior: smooth; }
+img { max-width: 100%; display: block; }
 
-:focus-visible {
-  outline: 2px solid var(--color-gold);
-  outline-offset: 3px;
-}
+/* room for the footer's call-to-action band, which overlaps the bottom of the page */
+main { padding-bottom: 3.5rem; }
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; font-family: var(--font-sans); }
 
+:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
+::selection { background: var(--color-gold-soft); color: var(--color-olive-deep); }
+
+/* ───────────────────────── Typography ───────────────────────── */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-serif);
   color: var(--color-olive);
   font-weight: 600;
   margin-bottom: 1rem;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+h1 { font-size: clamp(2.3rem, 5vw, 3.6rem); }
+h2 { font-size: clamp(1.9rem, 3.4vw, 2.7rem); }
+h3 { font-size: 1.3rem; }
+
+/* italic gold accent inside a heading:  <h2>Shop by <em>occasion</em></h2> */
+h1 em, h2 em, h3 em { font-style: italic; color: var(--color-gold-dark); font-weight: 500; }
+
+/* small uppercase label above a heading */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-gold-dark);
+  margin-bottom: 1rem;
+}
+.eyebrow::before {
+  content: '';
+  width: 28px;
+  height: 1px;
+  background: currentColor;
 }
 
-h2 { font-size: clamp(1.8rem, 3vw, 2.5rem); }
+.lead { font-size: 1.1rem; color: var(--color-muted); max-width: 56ch; }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-button {
-  cursor: pointer;
-  font-family: var(--font-sans);
-}
-
+/* ───────────────────────── Buttons ───────────────────────── */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.8rem 1.7rem;
-  font-weight: 500;
-  font-size: 0.95rem;
-  letter-spacing: 0.02em;
+  gap: 0.5rem;
+  padding: 0.85rem 1.8rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+  letter-spacing: 0.03em;
   border-radius: 999px;
-  transition: all 0.25s ease;
-  border: 1px solid transparent;
+  border: 1.5px solid transparent;
+  transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
   cursor: pointer;
+  line-height: 1.2;
 }
-
 .btn:hover { transform: translateY(-2px); }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
 .btn-primary {
-  background-color: var(--color-gold);
-  color: #fff;
-  box-shadow: 0 6px 16px rgba(199, 169, 107, 0.35);
+  background-color: var(--color-olive);
+  color: var(--color-cream);
+  box-shadow: 0 8px 20px rgba(70, 82, 61, 0.25);
 }
+.btn-primary:hover { background-color: var(--color-olive-deep); box-shadow: 0 12px 26px rgba(52, 61, 45, 0.32); }
 
-.btn-primary:hover {
-  background-color: var(--color-gold-dark);
-  box-shadow: 0 10px 22px rgba(169, 139, 79, 0.4);
+.btn-gold {
+  background-color: var(--color-gold);
+  color: var(--color-olive-deep);
+  box-shadow: 0 8px 20px rgba(199, 169, 107, 0.35);
 }
+.btn-gold:hover { background-color: var(--color-gold-dark); color: #fff; }
 
 .btn-outline {
   background-color: transparent;
-  border: 1px solid var(--color-gold);
-  color: var(--color-gold-dark);
+  border-color: var(--color-olive);
+  color: var(--color-olive);
 }
+.btn-outline:hover { background-color: var(--color-olive); color: var(--color-cream); }
 
-.btn-outline:hover {
-  background-color: var(--color-gold);
-  color: #fff;
+.btn-light {
+  background-color: transparent;
+  border-color: rgba(250, 247, 240, 0.55);
+  color: var(--color-cream);
 }
+.btn-light:hover { background-color: var(--color-cream); color: var(--color-olive); }
 
-.section {
-  padding: 5rem 2rem;
-}
+.btn-block { width: 100%; }
 
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-}
+/* ───────────────────────── Layout helpers ───────────────────────── */
+.section { padding: clamp(3.5rem, 8vw, 6rem) var(--page-pad); }
+.container { max-width: 1200px; margin: 0 auto; }
+.text-center { text-align: center; }
 
-.text-center {
+/* shared header for inner pages (category, about, contact, …) */
+.page-hero {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(199, 169, 107, 0.22), transparent 45%),
+    radial-gradient(circle at 10% 90%, rgba(135, 151, 122, 0.22), transparent 45%),
+    var(--color-sand);
+  border-bottom: 1px solid var(--color-line);
+  padding: clamp(3rem, 7vw, 5rem) var(--page-pad) clamp(2.5rem, 6vw, 4rem);
   text-align: center;
 }
+.page-hero h1 { margin-bottom: 0.75rem; }
+.page-hero .lead { margin: 0 auto; }
+
+/* ───────────────────────── Forms ───────────────────────── */
+input, select, textarea { font-family: var(--font-sans); }
 
 @media (max-width: 600px) {
-  .section { padding: 3.5rem 1.25rem; }
+  .section { padding: 3.25rem var(--page-pad); }
+  /* 16px form text stops iOS Safari zooming in when a field is focused */
+  input, select, textarea { font-size: 16px; }
 }
 
-/* 16px form text on phones stops iOS Safari zooming in when a field is focused */
-@media (max-width: 600px) {
-  input, select, textarea { font-size: 16px; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
 }

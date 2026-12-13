@@ -2,74 +2,78 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 80vh;
-  padding: 2rem;
+  min-height: calc(100vh - 140px);
+  padding: clamp(1.5rem, 4vw, 3.5rem) var(--page-pad);
+  background:
+    radial-gradient(circle at 90% 10%, rgba(199, 169, 107, 0.2), transparent 40%),
+    radial-gradient(circle at 5% 95%, rgba(135, 151, 122, 0.2), transparent 40%),
+    var(--color-cream);
 }
 
+/* split card: olive panel + form */
+.authShell {
+  width: 100%;
+  max-width: 980px;
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-lift);
+  background: #fff;
+}
+
+.authAside {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(199, 169, 107, 0.28), transparent 50%),
+    var(--color-olive);
+  color: var(--color-cream);
+  padding: clamp(2rem, 4vw, 3rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+}
+.asideLogo { font-family: var(--font-serif); font-size: 1.3rem; display: flex; align-items: center; gap: 0.6rem; }
+.asideLogo em { font-style: italic; color: var(--color-gold); font-weight: 500; }
+.asideLogo span { width: 32px; height: 32px; border-radius: 50% 50% 50% 7px; background: var(--color-gold); color: var(--color-olive-deep); display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; }
+.authAside h2 { color: var(--color-cream); font-size: clamp(1.7rem, 3vw, 2.2rem); margin-bottom: 1.25rem; }
+.authAside h2 em { color: var(--color-gold); }
+.authAside ul { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; font-size: 0.95rem; color: rgba(250, 247, 240, 0.85); }
+.authAside li { padding-left: 1.6rem; position: relative; }
+.authAside li::before { content: '✓'; position: absolute; left: 0; color: var(--color-gold); font-weight: 700; }
+.asideQuote { font-family: var(--font-serif); font-style: italic; color: var(--color-gold); font-size: 1.1rem; margin: 0; }
+
+/* form side (also used standalone) */
 .authCard {
   background: #fff;
-  padding: 3rem;
-  border-radius: 20px;
-  box-shadow: var(--shadow-soft);
-  border-top: 4px solid var(--color-gold);
+  padding: clamp(2rem, 4vw, 3.25rem);
   width: 100%;
-  max-width: 450px;
 }
 
-.title {
-  text-align: center;
-  margin-bottom: 2rem;
-}
+.title { margin-bottom: 1.75rem; font-size: 2rem; }
 
-.formGroup {
-  margin-bottom: 1.5rem;
-}
-
-.formGroup label {
-  display: block;
-  margin-bottom: 0.5rem;
-  font-weight: 500;
-  color: var(--color-olive);
-}
-
+.formGroup { margin-bottom: 1.2rem; }
+.formGroup label { display: block; margin-bottom: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--color-olive); }
 .formGroup input {
   width: 100%;
-  padding: 0.8rem 1rem;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  font-family: var(--font-sans);
-  font-size: 1rem;
-  background: #fdfcf9;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  padding: 0.85rem 1rem;
+  border: 1.5px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  background: var(--color-cream);
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
 }
+.formGroup input:focus { outline: none; border-color: var(--color-gold); background: #fff; box-shadow: 0 0 0 4px rgba(199, 169, 107, 0.2); }
 
-.formGroup input:focus {
-  outline: none;
-  border-color: var(--color-gold);
-  box-shadow: 0 0 0 3px rgba(199, 169, 107, 0.2);
-}
+.submitBtn { width: 100%; margin-top: 0.75rem; }
 
-.submitBtn {
-  width: 100%;
-  margin-top: 1rem;
-}
+.errorMsg { color: #b3261e; background: #fdeceb; border: 1px solid #f4c7c3; padding: 0.75rem 1rem; border-radius: var(--radius-sm); margin-bottom: 1.2rem; font-size: 0.9rem; }
 
-.errorMsg {
-  color: #d32f2f;
-  background: #fdeaea;
-  padding: 0.75rem;
-  border-radius: 10px;
-  margin-bottom: 1rem;
-  font-size: 0.9rem;
-}
+.redirect { text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--color-muted); }
+.redirect a { color: var(--color-gold-dark); font-weight: 600; }
+.redirect a:hover { text-decoration: underline; }
 
-.redirect {
-  text-align: center;
-  margin-top: 1.5rem;
-  font-size: 0.9rem;
-}
-
-.redirect a {
-  color: var(--color-gold-dark);
-  font-weight: 600;
+@media (max-width: 820px) {
+  .authShell { grid-template-columns: 1fr; max-width: 520px; }
+  .authAside { display: none; }
 }

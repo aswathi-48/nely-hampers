@@ -1,7 +1,13 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import styles from '../auth.module.css';
+import styles from './account.module.css';
+
+const pillClass = (status) => {
+  const key = String(status || '').replace(/\s/g, '');
+  return `${styles.pill} ${styles['pill' + key] || ''}`;
+};
 
 export default function AccountPage() {
   const router = useRouter();
@@ -33,28 +39,55 @@ export default function AccountPage() {
   }, [router]);
 
   return (
-    <div className={styles.authContainer}>
-      <div className={styles.authCard}>
-        <h1 className={styles.title}>My Account</h1>
-        {error && <div className={styles.errorMsg}>{error}</div>}
-        {!profile && !error && <p>Loading…</p>}
+    <div>
+      <header className="page-hero">
+        <span className="eyebrow">Your space</span>
+        <h1>My <em>account</em></h1>
+      </header>
+
+      <div className={`container section ${styles.wrap}`}>
+        {error && <div className={styles.error}>{error}</div>}
+        {!profile && !error && <div className={styles.state}>Loading…</div>}
+
         {profile && (
           <>
-            <p><strong>Name:</strong> {profile.name}</p>
-            <p><strong>Email:</strong> {profile.email}</p>
-            <p><strong>Phone:</strong> {profile.phone || '—'}</p>
-          </>
-        )}
-        {profile && (
-          <>
-            <h3 style={{ marginTop: '2rem' }}>My Orders</h3>
-            {orders.length === 0 && <p>You haven&apos;t placed any orders yet.</p>}
-            {orders.map((o) => (
-              <div key={o._id} style={{ padding: '0.75rem 0', borderBottom: '1px solid #eee', fontSize: '0.95rem' }}>
-                <strong>{o.orderNumber}</strong> · {o.orderType} · ₹{o.totalAmount}<br />
-                <span style={{ color: '#777' }}>{new Date(o.createdAt).toLocaleDateString()} · {o.status}</span>
+            <div className={styles.profile}>
+              <div className={styles.avatar}>{(profile.name || '?').charAt(0).toUpperCase()}</div>
+              <div>
+                <h1>{profile.name}</h1>
+                <div className={styles.details}>
+                  <span>{profile.email}</span>
+                  <span>{profile.phone || 'No phone added'}</span>
+                </div>
               </div>
-            ))}
+            </div>
+
+            <div className={styles.head}>
+              <h2>My orders</h2>
+              <span className={styles.count}>{orders.length} {orders.length === 1 ? 'order' : 'orders'}</span>
+            </div>
+
+            {orders.length === 0 ? (
+              <div className={styles.empty}>
+                <p>You haven&apos;t placed any orders yet.</p>
+                <Link href="/category" className="btn btn-primary">Explore hampers</Link>
+              </div>
+            ) : (
+              <div className={styles.orders}>
+                {orders.map((o) => (
+                  <div key={o._id} className={styles.order}>
+                    <div className={styles.orderNo}>{o.orderNumber}</div>
+                    <div className={styles.meta}>
+                      {o.orderType} · {new Date(o.createdAt).toLocaleDateString()}
+                    </div>
+                    <div className={styles.right}>
+                      <span className={styles.amount}>₹{Number(o.totalAmount).toLocaleString('en-IN')}</span>
+                      <span className={pillClass(o.status)}>{o.status}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </>
         )}
       </div>

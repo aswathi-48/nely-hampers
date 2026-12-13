@@ -132,8 +132,13 @@ function OrderForm() {
   const today = new Date().toISOString().split('T')[0];
 
   return (
-    <div className="container section">
-      <h1 className="text-center" style={{ marginBottom: '2rem' }}>Complete Your Order</h1>
+    <div>
+      <header className="page-hero">
+        <span className="eyebrow">Checkout</span>
+        <h1>Complete your <em>order</em></h1>
+        <p className="lead">Tell us where and when to deliver, and we&apos;ll confirm on WhatsApp.</p>
+      </header>
+      <div className="container section" style={{ paddingTop: '2.5rem' }}>
       <div className={styles.orderLayout}>
         <div className={styles.summarySection}>
           <h3>Order Summary</h3>
@@ -227,6 +232,7 @@ function OrderForm() {
             </button>
           </form>
         </div>
+      </div>
       </div>
     </div>
   );

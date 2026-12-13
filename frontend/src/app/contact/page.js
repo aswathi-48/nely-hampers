@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import styles from './contact.module.css';
 
 export default function ContactUs() {
   const [formData, setFormData] = useState({
@@ -37,74 +38,79 @@ export default function ContactUs() {
     }
   };
 
+  const field = (key) => ({
+    id: `contact-${key}`,
+    value: formData[key],
+    onChange: (e) => setFormData({ ...formData, [key]: e.target.value }),
+  });
+
+  const svg = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' };
+
   return (
-    <div style={{ backgroundColor: 'var(--color-cream)', minHeight: '100vh', padding: '4rem 1.5rem 5rem', color: 'var(--color-charcoal)' }}>
-      <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'flex', flexWrap: 'wrap', gap: '4rem' }}>
-        
-        {/* Left Side: Contact Info */}
-        <div style={{ flex: '1 1 400px' }}>
-          <h1 style={{ color: 'var(--color-olive)', fontSize: '3rem', marginBottom: '1rem' }}>Get in Touch</h1>
-          <p style={{ fontSize: '1.1rem', color: '#666', marginBottom: '3rem', lineHeight: '1.8' }}>
-            Whether you have a question about our bespoke hampers, pricing, or need assistance choosing the perfect gift, our team is ready to help you.
-          </p>
+    <div>
+      <header className="page-hero">
+        <span className="eyebrow">Contact us</span>
+        <h1>Get in <em>touch</em></h1>
+        <p className="lead">Questions about our bespoke hampers, pricing, or need help choosing the perfect gift? We&apos;d love to hear from you.</p>
+      </header>
 
-          <div style={{ marginBottom: '2rem' }}>
-            <h3 style={{ color: 'var(--color-gold)', marginBottom: '0.5rem' }}>Location</h3>
-            <p style={{ color: '#555' }}>123 Luxury Lane, Elite District<br />Mumbai, Maharashtra 400001</p>
-          </div>
-
-          <div style={{ marginBottom: '2rem' }}>
-            <h3 style={{ color: 'var(--color-gold)', marginBottom: '0.5rem' }}>Contact Info</h3>
-            <p style={{ color: '#555' }}><strong>Phone:</strong> +91 98765 43210<br /><strong>Email:</strong> hello@thehamper.com</p>
-          </div>
-
-          <div style={{ marginBottom: '2rem' }}>
-            <h3 style={{ color: 'var(--color-gold)', marginBottom: '0.5rem' }}>Working Hours</h3>
-            <p style={{ color: '#555' }}>Monday - Saturday: 9:00 AM - 7:00 PM<br />Sunday: Closed</p>
-          </div>
-        </div>
-
-        {/* Right Side: Contact Form */}
-        <div style={{ flex: '1 1 400px', backgroundColor: '#fff', padding: '3rem', borderRadius: '20px', boxShadow: 'var(--shadow-soft)' }}>
-          <h2 style={{ color: 'var(--color-olive)', marginBottom: '1.5rem' }}>Send a Message</h2>
-          
-          {success ? (
-            <div style={{ padding: '1.5rem', backgroundColor: '#eaf5eb', color: '#2b7a33', borderRadius: '8px', textAlign: 'center' }}>
-              <h3 style={{ marginBottom: '0.5rem' }}>Thank You!</h3>
-              <p>Your message has been sent successfully. We will get back to you shortly.</p>
-              <button className="btn btn-outline" onClick={() => setSuccess(false)} style={{ marginTop: '1rem' }}>Send Another Message</button>
+      <section className="section container">
+        <div className={styles.layout}>
+          <div className={styles.info}>
+            <div className={styles.infoCard}>
+              <div className={styles.infoIcon}><svg {...svg}><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg></div>
+              <div><h3>Location</h3><p>123 Luxury Lane, Elite District<br />Mumbai, Maharashtra 400001</p></div>
             </div>
-          ) : (
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
-              <div>
-                <label style={{ display: 'block', marginBottom: '0.5rem', color: '#555' }}>Your Name *</label>
-                <input type="text" required value={formData.customerName} onChange={e => setFormData({...formData, customerName: e.target.value})} style={{ width: '100%', padding: '0.8rem', border: '1px solid #ddd', borderRadius: '10px', fontFamily: 'inherit' }} />
-              </div>
-              
-              <div style={{ display: 'flex', gap: '1rem' }}>
-                <div style={{ flex: 1 }}>
-                  <label style={{ display: 'block', marginBottom: '0.5rem', color: '#555' }}>Email</label>
-                  <input type="email" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} style={{ width: '100%', padding: '0.8rem', border: '1px solid #ddd', borderRadius: '10px', fontFamily: 'inherit' }} />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <label style={{ display: 'block', marginBottom: '0.5rem', color: '#555' }}>Phone *</label>
-                  <input type="text" required value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} style={{ width: '100%', padding: '0.8rem', border: '1px solid #ddd', borderRadius: '10px', fontFamily: 'inherit' }} />
-                </div>
-              </div>
+            <div className={styles.infoCard}>
+              <div className={styles.infoIcon}><svg {...svg}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg></div>
+              <div><h3>Contact info</h3><p>+91 98765 43210<br />hello@thehamper.com</p></div>
+            </div>
+            <div className={styles.infoCard}>
+              <div className={styles.infoIcon}><svg {...svg}><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg></div>
+              <div><h3>Working hours</h3><p>Monday – Saturday: 9:00 AM – 7:00 PM<br />Sunday: Closed</p></div>
+            </div>
+          </div>
 
-              <div>
-                <label style={{ display: 'block', marginBottom: '0.5rem', color: '#555' }}>Message</label>
-                <textarea rows="4" required value={formData.message} onChange={e => setFormData({...formData, message: e.target.value})} style={{ width: '100%', padding: '0.8rem', border: '1px solid #ddd', borderRadius: '10px', fontFamily: 'inherit' }}></textarea>
+          <div className={styles.formCard}>
+            {success ? (
+              <div className={styles.success}>
+                <div className={styles.tick}>✓</div>
+                <h3>Thank you!</h3>
+                <p>Your message has been sent. We&apos;ll get back to you shortly.</p>
+                <button type="button" className="btn btn-outline" onClick={() => setSuccess(false)}>Send another message</button>
               </div>
-
-              <button type="submit" className="btn btn-primary" disabled={loading} style={{ padding: '1rem', marginTop: '1rem', fontSize: '1.1rem' }}>
-                {loading ? 'Sending...' : 'Send Message'}
-              </button>
-            </form>
-          )}
+            ) : (
+              <>
+                <h2>Send a <em>message</em></h2>
+                <p>Fill in the form and our curation team will reply as soon as possible.</p>
+                <form onSubmit={handleSubmit} className={styles.form}>
+                  <div className={styles.field}>
+                    <label htmlFor="contact-customerName">Your name *</label>
+                    <input type="text" required {...field('customerName')} />
+                  </div>
+                  <div className={styles.row}>
+                    <div className={styles.field}>
+                      <label htmlFor="contact-email">Email</label>
+                      <input type="email" {...field('email')} />
+                    </div>
+                    <div className={styles.field}>
+                      <label htmlFor="contact-phone">Phone *</label>
+                      <input type="text" required {...field('phone')} />
+                    </div>
+                  </div>
+                  <div className={styles.field}>
+                    <label htmlFor="contact-message">Message</label>
+                    <textarea rows="4" required {...field('message')} />
+                  </div>
+                  <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
+                    {loading ? 'Sending…' : 'Send message'}
+                  </button>
+                </form>
+              </>
+            )}
+          </div>
         </div>
-
-      </div>
+      </section>
     </div>
   );
 }

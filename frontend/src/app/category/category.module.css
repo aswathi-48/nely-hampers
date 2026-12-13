@@ -1,36 +1,61 @@
+.wrap { padding-top: clamp(2.5rem, 5vw, 4rem); }
+
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 2rem;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.75rem;
 }
 
 .card {
+  display: flex;
+  flex-direction: column;
   background: #fff;
+  border: 1px solid var(--color-line);
   border-radius: var(--radius);
-  padding: 1.25rem 1.25rem 1.75rem;
-  box-shadow: var(--shadow-soft);
-  text-align: center;
+  overflow: hidden;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
+.card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lift); }
 
 .image {
-  height: 200px;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background-color: var(--color-gold-soft);
   background-size: cover;
   background-position: center;
-  border-radius: 10px;
-  margin-bottom: 1.25rem;
 }
 
-.card:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--shadow-lift);
+.tag {
+  position: absolute;
+  top: 0.9rem;
+  left: 0.9rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: rgba(250, 247, 240, 0.92);
+  color: var(--color-olive);
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
 }
 
-.card h3 {
-  margin-bottom: 0.5rem;
+.body { display: flex; flex-direction: column; flex: 1; padding: 1.35rem 1.5rem 1.6rem; }
+.body h3 { margin-bottom: 0.4rem; font-size: 1.25rem; }
+.body p { color: var(--color-muted); font-size: 0.95rem; flex: 1; margin-bottom: 1.1rem; }
+
+.price {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-gold-dark);
+  margin-bottom: 1rem;
+  flex: 1;
 }
 
-.card p {
-  color: #666;
-  font-size: 0.95rem;
-}
+.backLink { display: inline-block; margin-bottom: 1.75rem; font-weight: 600; font-size: 0.9rem; color: var(--color-olive); border-bottom: 1px solid var(--color-gold); padding-bottom: 2px; }
+.backLink:hover { color: var(--color-gold-dark); }
+
+.state { text-align: center; padding: 4rem 1rem; color: var(--color-muted); }
+.emptyCard { max-width: 520px; margin: 0 auto; background: #fff; border: 1px dashed var(--color-gold); border-radius: var(--radius); padding: 3rem 2rem; text-align: center; }
+.emptyCard h3 { margin-bottom: 0.5rem; }
+.emptyCard p { color: var(--color-muted); margin-bottom: 1.5rem; }

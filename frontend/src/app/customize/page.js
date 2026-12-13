@@ -95,8 +95,13 @@ export default function CustomizeHamper() {
   const stepLabels = ['Occasion & Budget', 'Choose Items', 'Review & Order'];
 
   return (
-    <div className="container section">
-      <h1 className="text-center" style={{ marginBottom: '1rem' }}>Create Your Custom Hamper</h1>
+    <div>
+      <header className="page-hero">
+        <span className="eyebrow">Made by you</span>
+        <h1>Create your custom <em>hamper</em></h1>
+        <p className="lead">Set an occasion and budget, then choose every item yourself.</p>
+      </header>
+      <div className="container section" style={{ paddingTop: '2.5rem' }}>
 
       <div className={styles.stepper}>
         {stepLabels.map((label, i) => (
@@ -229,6 +234,7 @@ export default function CustomizeHamper() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

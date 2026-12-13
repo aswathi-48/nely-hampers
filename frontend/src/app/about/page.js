@@ -1,41 +1,61 @@
-import Link from 'next/link';
-import styles from '../page.module.css';
+import styles from './about.module.css';
+
+export const metadata = { title: 'Our Story · Nely Hampers' };
+
+const VALUES = [
+  { mark: 'i', title: 'Hand-picked', text: 'Every product in our hampers is chosen from premium artisans and trusted brands — the finest chocolates, perfumes, flowers and keepsakes.' },
+  { mark: 'ii', title: 'Made personal', text: 'Ready-made or built from scratch, each hamper reflects the person receiving it, with your message and your notes taken to heart.' },
+  { mark: 'iii', title: 'Beautifully wrapped', text: 'Elegant, sustainable packaging with ribbon and a handwritten feel, so the unboxing is part of the gift.' },
+];
 
 export default function AboutUs() {
   return (
-    <div style={{ backgroundColor: 'var(--color-cream)', minHeight: '100vh', padding: '4rem 1.5rem 5rem', color: 'var(--color-charcoal)' }}>
-      <div style={{ maxWidth: '800px', margin: '0 auto', textAlign: 'center' }}>
-        <h1 style={{ color: 'var(--color-olive)', fontSize: '3rem', marginBottom: '1.5rem' }}>Our Story</h1>
-        
-        <p style={{ fontSize: '1.2rem', lineHeight: '1.8', marginBottom: '2rem', color: '#555' }}>
-          At Nely Hampers, we believe that giving a gift is more than an exchange of items—it is a language of love, celebration, and connection. Born from a passion for elegant and bespoke curation, we set out on a journey to transform ordinary moments into unforgettable memories.
-        </p>
+    <div>
+      <header className="page-hero">
+        <span className="eyebrow">About us</span>
+        <h1>Our <em>story</em></h1>
+        <p className="lead">Giving a gift is more than an exchange of items — it&apos;s a language of love, celebration and connection.</p>
+      </header>
 
-        <div style={{ position: 'relative', width: '100%', height: '400px', backgroundColor: 'var(--color-olive)', borderRadius: '20px', marginBottom: '3rem', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-           <img src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=80&w=2040&auto=format&fit=crop" alt="Luxury Hamper" style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.8 }} />
-           <div style={{ position: 'absolute', backgroundColor: 'rgba(255, 255, 255, 0.9)', padding: '2rem 3rem', borderRadius: '14px', backdropFilter: 'blur(6px)' }}>
-              <h2 style={{ color: 'var(--color-gold)', margin: 0 }}>Crafted with Love</h2>
-           </div>
-        </div>
-        
-        <div style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-          <div>
-            <h3 style={{ color: 'var(--color-olive)', fontSize: '1.8rem', marginBottom: '1rem' }}>Our Mission</h3>
-            <p style={{ lineHeight: '1.8', color: '#666' }}>To design luxurious, thoughtful, and fully personalized hampers that reflect the unique sentiments of our customers. Whether it's a romantic gesture, a wedding celebration, or a corporate milestone, our hampers bring warmth and elegance to every recipient.</p>
+      <section className="section container">
+        <div className={styles.intro}>
+          <div className={styles.introArt}>
+            <img
+              src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=80&w=1200&auto=format&fit=crop"
+              alt="A ribboned luxury hamper"
+            />
           </div>
-
-          <div>
-            <h3 style={{ color: 'var(--color-olive)', fontSize: '1.8rem', marginBottom: '1rem' }}>The Art of Curation</h3>
-            <p style={{ lineHeight: '1.8', color: '#666' }}>Every product within our hampers is hand-selected from premium artisans and global brands. We take pride in our meticulous attention to detail, from the selection of the finest chocolates and perfumes to the elegant, sustainable packaging that wraps it all together.</p>
+          <div className={styles.introCopy}>
+            <span className="eyebrow">Crafted with love</span>
+            <h2>Turning ordinary moments into <em>memories</em></h2>
+            <p>
+              Born from a passion for elegant, bespoke curation, Nely Hampers set out to transform everyday occasions into something unforgettable.
+            </p>
+            <p>
+              Our mission is to design thoughtful, fully personalised hampers that reflect the sentiments of the people who send them — a romantic gesture, a wedding celebration or a corporate milestone — bringing warmth and elegance to every recipient.
+            </p>
+            <p className={styles.quote}>Every gift carries a feeling. We simply help you present it beautifully.</p>
           </div>
         </div>
+      </section>
 
-        <div style={{ marginTop: '4rem' }}>
-           <Link href="/customize">
-              <button className="btn btn-primary" style={{ padding: '1rem 3rem', fontSize: '1.1rem' }}>Build Your Custom Hamper</button>
-           </Link>
+      <section className={styles.values}>
+        <div className="container">
+          <div className="text-center" style={{ marginBottom: '3rem' }}>
+            <span className="eyebrow">The art of curation</span>
+            <h2>What we <em>care</em> about</h2>
+          </div>
+          <div className={styles.valueGrid}>
+            {VALUES.map((v) => (
+              <div key={v.title} className={styles.value}>
+                <div className={styles.valueIcon}>{v.mark}</div>
+                <h3>{v.title}</h3>
+                <p>{v.text}</p>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

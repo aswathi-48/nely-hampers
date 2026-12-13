@@ -1,141 +1,252 @@
 'use client';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import styles from './page.module.css';
 import { requireCustomerLogin } from '../utils/auth';
 
+const API = 'http://localhost:5000/api';
+
+// Shown until (or if) the categories load from the API.
+const FALLBACK_OCCASIONS = [
+  { _id: 'w', name: 'Wedding', slug: 'wedding', description: 'Elegant gifts for the special couple.' },
+  { _id: 'b', name: 'Birthday', slug: 'birthday', description: 'Celebrate another wonderful year.' },
+  { _id: 'a', name: 'Anniversary', slug: 'anniversary', description: 'Cherish the moments together.' },
+];
+
+const TINTS = ['#E9DDBF', '#DCE3D2', '#EFD9C4', '#E1E6DA', '#F1E4C9', '#D9DFCE'];
+
+const STEPS = [
+  { n: '01', title: 'Choose your path', text: 'Pick a ready-made hamper by occasion, or start a custom one with your budget and occasion.' },
+  { n: '02', title: 'Make it personal', text: 'Add a gift message, choose the items that suit them, and tell us anything special in the notes.' },
+  { n: '03', title: 'We wrap & deliver', text: 'We confirm on WhatsApp, pack it beautifully and deliver it on the day you choose.' },
+];
+
+const PERKS = [
+  { title: 'Hand-picked', text: 'Every item chosen by us' },
+  { title: 'Made your way', text: 'Custom hampers to any budget' },
+  { title: 'Gift-ready', text: 'Wrapped with ribbon & card' },
+  { title: 'On time', text: 'Delivered on your date' },
+];
+
+const Stars = ({ n }) => (
+  <span className={styles.stars} aria-label={`${n} out of 5`}>
+    {'★'.repeat(n)}<span>{'★'.repeat(5 - n)}</span>
+  </span>
+);
+
 export default function Home() {
   const router = useRouter();
+  const [occasions, setOccasions] = useState(FALLBACK_OCCASIONS);
+  const [reviews, setReviews] = useState([]);
 
-  const handleProtectedClick = (path) => {
-    return requireCustomerLogin(router, path, {
+  useEffect(() => {
+    fetch(`${API}/categories`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data) => {
+        const active = Array.isArray(data) ? data.filter((c) => c.isActive !== false) : [];
+        if (active.length) setOccasions(active.slice(0, 6));
+      })
+      .catch(() => {});
+    fetch(`${API}/reviews`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data) => Array.isArray(data) && setReviews(data.slice(0, 3)))
+      .catch(() => {});
+  }, []);
+
+  const startCustom = () =>
+    requireCustomerLogin(router, '/customize', {
       message: 'Please log in to continue with a custom hamper order.',
       fallbackPath: '/',
     });
-  };
 
   return (
     <div>
-      {/* Hero Section */}
+      {/* ───────── Hero ───────── */}
       <section className={styles.hero}>
-        <div className={styles.heroOverlay}>
-          <div className={styles.heroContent}>
-            <h1>Thoughtfully Curated. Beautifully Gifted.</h1>
-            <p>Beautiful hampers created to make every celebration a little more special.</p>
+        <div className={`container ${styles.heroGrid}`}>
+          <div className={styles.heroCopy}>
+            <span className="eyebrow">Luxury gifting, made personal</span>
+            <h1>Thoughtfully curated. <em>Beautifully</em> gifted.</h1>
+            <p className="lead">
+              Hampers that make every celebration a little more special — choose one of ours, or build your own around their taste and your budget.
+            </p>
             <div className={styles.heroButtons}>
-              <Link href="/category" className="btn btn-primary">Explore Hampers</Link>
-              <button
-                type="button"
-                className="btn btn-outline"
-                style={{ color: '#FAF7F0', borderColor: 'rgba(250,247,240,0.8)' }}
-                onClick={() => handleProtectedClick('/customize')}
-              >
-                Create Your Hamper
-              </button>
+              <Link href="/category" className="btn btn-primary">Explore hampers</Link>
+              <button type="button" className="btn btn-outline" onClick={startCustom}>Create your hamper</button>
             </div>
+            <ul className={styles.heroStats}>
+              <li><strong>Custom</strong><span>or ready-made</span></li>
+              <li><strong>WhatsApp</strong><span>order updates</span></li>
+              <li><strong>Gift-wrapped</strong><span>every time</span></li>
+            </ul>
+          </div>
+
+          <div className={styles.heroArt}>
+            <div className={styles.archFrame}>
+              <img
+                src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=80&w=1200&auto=format&fit=crop"
+                alt="A ribboned gift hamper"
+              />
+            </div>
+            <div className={styles.floatCard}>
+              <span className={styles.floatDot} />
+              <div>
+                <strong>Made for every occasion</strong>
+                <span>Weddings · Birthdays · Festive</span>
+              </div>
+            </div>
+            <div className={styles.blob} aria-hidden="true" />
           </div>
         </div>
       </section>
 
-      {/* Category Section */}
+      {/* ───────── Perks strip ───────── */}
+      <section className={styles.perks}>
+        <ul className={`container ${styles.perkList}`}>
+          {PERKS.map((p) => (
+            <li key={p.title}>
+              <strong>{p.title}</strong>
+              <span>{p.text}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* ───────── Occasions ───────── */}
       <section className="section container">
-        <h2 className="text-center">Shop by Occasion</h2>
-        <div className={styles.categoryGrid}>
-          {/* Static categories for preview, dynamically loaded in /category */}
-          <div className={styles.categoryCard}>
-            <div className={styles.categoryImage} style={{ background: '#e0c9a3' }}></div>
-            <h3>Wedding</h3>
-            <p>Elegant gifts for the special couple.</p>
-            <Link href="/category/wedding" className="btn btn-outline" style={{ marginTop: '1rem' }}>View Hampers</Link>
+        <div className={styles.sectionHead}>
+          <div>
+            <span className="eyebrow">Shop by occasion</span>
+            <h2>Find the <em>perfect</em> hamper</h2>
           </div>
-          <div className={styles.categoryCard}>
-            <div className={styles.categoryImage} style={{ background: '#d4a373' }}></div>
-            <h3>Birthday</h3>
-            <p>Celebrate another wonderful year.</p>
-            <Link href="/category/birthday" className="btn btn-outline" style={{ marginTop: '1rem' }}>View Hampers</Link>
-          </div>
-          <div className={styles.categoryCard}>
-            <div className={styles.categoryImage} style={{ background: '#ccd5ae' }}></div>
-            <h3>Anniversary</h3>
-            <p>Cherish the moments together.</p>
-            <Link href="/category/anniversary" className="btn btn-outline" style={{ marginTop: '1rem' }}>View Hampers</Link>
-          </div>
+          <Link href="/category" className={styles.textLink}>View all categories →</Link>
         </div>
-      </section>
 
-      {/* About Section */}
-      <section className={styles.aboutSection}>
-        <div className={`container ${styles.aboutContainer}`}>
-          <div className={styles.aboutLeft}>
-            {/* Placeholder for hamper-making video */}
-            <div className={styles.videoPlaceholder}>
-              <span>[Hamper Making Video]</span>
-            </div>
-          </div>
-          <div className={styles.aboutRight}>
-            <h2>Our Story</h2>
-            <p><strong>"Every gift carries a feeling. We simply help you present it beautifully."</strong></p>
-            <p>At Nely Hampers, we believe that giving a gift should be as joyful as receiving one. We carefully curate the finest products and elegantly package them to create unforgettable unboxing experiences for your loved ones.</p>
-            <Link href="/about" className="btn btn-primary" style={{ marginTop: '1.5rem' }}>Read More</Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Hamper Selection Section */}
-      <section className="section container" style={{ textAlign: 'center', backgroundColor: '#fdfbf7', padding: '4rem 2rem', borderRadius: '20px', margin: '4rem auto' }}>
-        <h2 style={{ color: 'var(--color-olive)', marginBottom: '1rem' }}>Our Hampers</h2>
-        <p style={{ maxWidth: '600px', margin: '0 auto 3rem', color: '#666', lineHeight: '1.8' }}>
-          Choose from our thoughtfully curated ready-made hampers, or build a personalized bespoke hamper tailored exactly to your preferences.
-        </p>
-        
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2rem', justifyContent: 'center' }}>
-          {/* Ready Made Option */}
-          <div style={{ flex: '1 1 300px', maxWidth: '400px', backgroundColor: '#fff', padding: '3rem 2rem', borderRadius: '16px', boxShadow: 'var(--shadow-soft)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <div style={{ width: '80px', height: '80px', backgroundColor: 'var(--color-olive)', borderRadius: '50%', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="3" y1="9" x2="21" y2="9"></line>
-                <line x1="9" y1="21" x2="9" y2="9"></line>
-              </svg>
-            </div>
-            <h3 style={{ color: 'var(--color-olive)', marginBottom: '1rem' }}>Ready-Made Hampers</h3>
-            <p style={{ color: '#666', marginBottom: '2rem', flex: 1 }}>Explore our collection of beautifully pre-curated hampers designed for every special occasion.</p>
-            <Link href="/category">
-              <button className="btn btn-outline" style={{ width: '100%' }}>Browse & Order</button>
+        <div className={styles.occasionGrid}>
+          {occasions.map((c, i) => (
+            <Link key={c._id} href={`/category/${c.slug}`} className={styles.occasionCard}>
+              <div
+                className={styles.occasionArt}
+                style={{
+                  backgroundColor: TINTS[i % TINTS.length],
+                  backgroundImage: c.image ? `url(${c.image})` : 'none',
+                }}
+              >
+                <span className={styles.occasionNum}>{String(i + 1).padStart(2, '0')}</span>
+              </div>
+              <div className={styles.occasionBody}>
+                <h3>{c.name}</h3>
+                <p>{c.description}</p>
+                <span className={styles.arrow}>Browse hampers →</span>
+              </div>
             </Link>
-          </div>
+          ))}
+        </div>
+      </section>
 
-          {/* Custom Option */}
-          <div style={{ flex: '1 1 300px', maxWidth: '400px', backgroundColor: '#fff', padding: '3rem 2rem', borderRadius: '16px', boxShadow: 'var(--shadow-soft)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <div style={{ width: '80px', height: '80px', backgroundColor: 'var(--color-gold)', borderRadius: '50%', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
-              </svg>
-            </div>
-            <h3 style={{ color: 'var(--color-olive)', marginBottom: '1rem' }}>Build a Custom Hamper</h3>
-            <p style={{ color: '#666', marginBottom: '2rem', flex: 1 }}>Select your favorite items, set your budget, and let us create a bespoke gift just for you.</p>
-            <button
-              type="button"
-              className="btn btn-primary"
-              style={{ width: '100%' }}
-              onClick={() => handleProtectedClick('/customize')}
-            >
-              Start Building
-            </button>
+      {/* ───────── How it works ───────── */}
+      <section className={styles.steps}>
+        <div className="container">
+          <div className={styles.centerHead}>
+            <span className="eyebrow">How it works</span>
+            <h2>Three simple steps to a <em>lovely</em> gift</h2>
+          </div>
+          <ol className={styles.stepList}>
+            {STEPS.map((s) => (
+              <li key={s.n} className={styles.step}>
+                <span className={styles.stepNum}>{s.n}</span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ───────── Two paths ───────── */}
+      <section className="section container">
+        <div className={styles.centerHead}>
+          <span className="eyebrow">Our hampers</span>
+          <h2>Ready when you are, or <em>made</em> for you</h2>
+          <p className="lead" style={{ margin: '0 auto' }}>
+            Choose from our curated collection, or tell us the occasion and budget and pick every item yourself.
+          </p>
+        </div>
+
+        <div className={styles.pathGrid}>
+          <article className={`${styles.pathCard} ${styles.pathLight}`}>
+            <span className={styles.pathTag}>Ready-made</span>
+            <h3>Curated by us</h3>
+            <p>Beautifully pre-composed hampers for every occasion — pick one, set a quantity and it&apos;s on its way.</p>
+            <ul>
+              <li>Organised by occasion</li>
+              <li>Clear, fixed prices</li>
+              <li>Order in under a minute</li>
+            </ul>
+            <Link href="/category" className="btn btn-primary">Browse &amp; order</Link>
+          </article>
+
+          <article className={`${styles.pathCard} ${styles.pathDark}`}>
+            <span className={styles.pathTag}>Custom</span>
+            <h3>Built by you</h3>
+            <p>Set your budget and occasion, then choose the box, chocolates, flowers, perfume and more.</p>
+            <ul>
+              <li>Live budget tracker</li>
+              <li>Mix any item types</li>
+              <li>Add notes for anything extra</li>
+            </ul>
+            <button type="button" className="btn btn-gold" onClick={startCustom}>Start building</button>
+          </article>
+        </div>
+      </section>
+
+      {/* ───────── Story ───────── */}
+      <section className={styles.story}>
+        <div className={`container ${styles.storyGrid}`}>
+          <div className={styles.storyArt}>
+            <img
+              src="https://images.unsplash.com/photo-1513885535751-8b9238bd345a?q=80&w=1200&auto=format&fit=crop"
+              alt="Gifts being wrapped"
+            />
+            <div className={styles.storyBadge}><strong>Wrapped</strong><span>with care</span></div>
+          </div>
+          <div className={styles.storyCopy}>
+            <span className="eyebrow" style={{ color: 'var(--color-gold)' }}>Our story</span>
+            <h2>Every gift carries a <em>feeling.</em></h2>
+            <blockquote>We simply help you present it beautifully.</blockquote>
+            <p>
+              At Nely Hampers, we believe giving should be as joyful as receiving. We carefully curate the finest products and package them elegantly, so the unboxing is part of the gift.
+            </p>
+            <Link href="/about" className="btn btn-gold">Read our story</Link>
           </div>
         </div>
       </section>
 
-      {/* Contact Section */}
-      <section className="section container" style={{ textAlign: 'center', marginBottom: '4rem' }}>
-        <h2 style={{ color: 'var(--color-olive)', marginBottom: '1.5rem' }}>We'd Love to Hear From You</h2>
-        <p style={{ maxWidth: '600px', margin: '0 auto 2rem', color: '#666', lineHeight: '1.8' }}>
-          Have a bespoke requirement or need help choosing the perfect gift? Reach out to our curation team and let us bring your vision to life.
-        </p>
-        <Link href="/contact">
-           <button className="btn btn-outline" style={{ padding: '0.8rem 2.5rem', fontSize: '1.1rem' }}>Contact Us</button>
-        </Link>
-      </section>
+      {/* ───────── Reviews (only when approved reviews exist) ───────── */}
+      {reviews.length > 0 && (
+        <section className="section container">
+          <div className={styles.centerHead}>
+            <span className="eyebrow">Kind words</span>
+            <h2>Loved by the people we <em>gift for</em></h2>
+          </div>
+          <div className={styles.reviewGrid}>
+            {reviews.map((r) => (
+              <figure key={r._id} className={styles.review}>
+                <Stars n={Math.round(r.rating) || 5} />
+                <blockquote>{r.review}</blockquote>
+                <figcaption>
+                  <span className={styles.avatar}>{(r.customerName || '?').charAt(0).toUpperCase()}</span>
+                  {r.customerName}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* breathing room above the footer's overlapping call-to-action */}
+      <div className={styles.footerGap} />
     </div>
   );
 }
