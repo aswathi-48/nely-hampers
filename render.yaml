@@ -1,0 +1,41 @@
+# Render Blueprint: deploys the API and the website from this repository.
+# Values marked "sync: false" are typed into the Render dashboard, never committed.
+services:
+  - type: web
+    name: nely-hampers-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: WHATSAPP_NUMBER
+        sync: false
+      - key: ORDER_NOTIFY_EMAIL
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+
+  - type: web
+    name: nely-hampers-web
+    runtime: node
+    plan: free
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Address of the API service, e.g. https://nely-hampers-api.onrender.com (no trailing slash).
+      # Built into the site, so redeploy the website after changing it.
+      - key: NEXT_PUBLIC_API_URL
+        sync: false

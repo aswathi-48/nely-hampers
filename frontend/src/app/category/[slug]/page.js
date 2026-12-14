@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { requireCustomerLogin } from '@/utils/auth';
 import styles from '../category.module.css';
-import { API_URL } from '@/utils/api';
+import { API_URL, imageSrc } from '@/utils/api';
 
 export default function CategoryProducts({ params }) {
   const resolvedParams = use(params);
@@ -84,7 +84,7 @@ export default function CategoryProducts({ params }) {
               <div key={product._id} className={styles.card}>
                 <div
                   className={styles.image}
-                  style={{ backgroundImage: product.images?.[0] ? `url(${product.images[0]})` : 'none' }}
+                  style={{ backgroundImage: product.images?.[0] ? `url(${imageSrc(product.images[0])})` : 'none' }}
                 >
                   <span className={styles.tag}>{categoryName}</span>
                 </div>

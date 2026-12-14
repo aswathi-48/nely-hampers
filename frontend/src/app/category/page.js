@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import styles from './category.module.css';
-import { API_URL } from '@/utils/api';
+import { API_URL, imageSrc } from '@/utils/api';
 
 export default function CategoryList() {
   const [categories, setCategories] = useState([]);
@@ -53,7 +53,7 @@ export default function CategoryList() {
               <Link key={category._id} href={`/category/${category.slug}`} className={styles.card}>
                 <div
                   className={styles.image}
-                  style={{ backgroundImage: category.image ? `url(${category.image})` : 'none' }}
+                  style={{ backgroundImage: category.image ? `url(${imageSrc(category.image)})` : 'none' }}
                 />
                 <div className={styles.body}>
                   <h3>{category.name}</h3>

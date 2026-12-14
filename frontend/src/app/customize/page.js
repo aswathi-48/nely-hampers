@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from './customize.module.css';
-import { API_URL } from '@/utils/api';
+import { API_URL, imageSrc } from '@/utils/api';
 
 const API = `${API_URL}/api`;
 const TABS = ['Box', 'Chocolate', 'Dress', 'Flower', 'Perfume', 'Teddy', 'Skincare', 'Accessories', 'Other'];
@@ -181,7 +181,7 @@ export default function CustomizeHamper() {
                         backgroundSize: 'cover',
                         backgroundPosition: 'center',
                         backgroundColor: '#eee',
-                        backgroundImage: product.images?.[0] ? `url(${product.images[0]})` : 'none',
+                        backgroundImage: product.images?.[0] ? `url(${imageSrc(product.images[0])})` : 'none',
                         borderRadius: '10px',
                       }}
                     ></div>

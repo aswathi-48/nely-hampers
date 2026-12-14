@@ -34,7 +34,7 @@ nely-hampers/
 - Premium, elegant UI adhering strictly to the Nely Hampers brand palette (Cream, Sage Green, Deep Olive, Soft Gold, Charcoal).
 - Custom Hamper Builder with budget calculation.
 - Authentication (Register & Login).
-- Checkout flow generating a WhatsApp order format.
+- Checkout that emails each order to the owner and sends it on WhatsApp.
 
 **Admin Experience:**
 - Secure admin login portal.
@@ -76,6 +76,34 @@ npm run dev
 ```
 
 The application will be accessible at [http://localhost:3000](http://localhost:3000).
+
+## Order Notifications
+
+Every new order is emailed to `ORDER_NOTIFY_EMAIL` (test with `npm run mail:test` in `backend/`).
+
+It can also be sent to `WHATSAPP_NUMBER` automatically. A `wa.me` link cannot send by itself, so this uses Meta's WhatsApp Cloud API. Until it is set up, the customer is asked to send the message from their own WhatsApp.
+
+1. At [developers.facebook.com](https://developers.facebook.com), create a Business app and add the **WhatsApp** product.
+2. Copy the **Phone number ID** of the sending number into `WHATSAPP_PHONE_NUMBER_ID`. The sending number should differ from `WHATSAPP_NUMBER`. Meta's free test number works for trying it, after you add your number as a recipient.
+3. Create a permanent access token (Business Settings, System users) with `whatsapp_business_messaging` permission and put it in `WHATSAPP_CLOUD_TOKEN`.
+4. In WhatsApp Manager, create a template named `new_order`, category **Utility**, language **English** (`en`), with this body:
+
+```
+New order received on the website.
+
+Order number: {{1}}
+Hamper type: {{2}}
+Customer: {{3}}
+Deliver to: {{4}}
+Delivery date: {{5}}
+Items: {{6}}
+Total: {{7}}
+Notes: {{8}}
+
+Please check the admin panel for full details.
+```
+
+5. Once Meta approves it, restart the backend and run `npm run whatsapp:test` in `backend/`.
 
 ## API Documentation
 

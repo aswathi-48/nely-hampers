@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import styles from './page.module.css';
 import { requireCustomerLogin } from '../utils/auth';
-import { API_URL } from '@/utils/api';
+import { API_URL, imageSrc } from '@/utils/api';
 
 const API = `${API_URL}/api`;
 
@@ -131,7 +131,7 @@ export default function Home() {
                 className={styles.occasionArt}
                 style={{
                   backgroundColor: TINTS[i % TINTS.length],
-                  backgroundImage: c.image ? `url(${c.image})` : 'none',
+                  backgroundImage: c.image ? `url(${imageSrc(c.image)})` : 'none',
                 }}
               >
                 <span className={styles.occasionNum}>{String(i + 1).padStart(2, '0')}</span>

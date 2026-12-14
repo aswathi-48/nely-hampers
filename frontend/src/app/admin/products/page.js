@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import styles from '../dashboard/dashboard.module.css';
-import { API_URL } from '@/utils/api';
+import { API_URL, imageSrc } from '@/utils/api';
 
 export default function AdminProducts() {
   const [products, setProducts] = useState([]);
@@ -51,7 +51,7 @@ export default function AdminProducts() {
       });
       const data = await res.json();
       if (res.ok) {
-        setNewProduct({...newProduct, images: [`http://localhost:5000${data.imageUrl}`]});
+        setNewProduct({...newProduct, images: [`${API_URL}${data.imageUrl}`]});
       } else {
         alert(data.message || 'Image upload failed');
       }
@@ -79,7 +79,7 @@ export default function AdminProducts() {
       });
       const data = await res.json();
       if (res.ok) {
-        setEditFormData({...editFormData, images: [`http://localhost:5000${data.imageUrl}`]});
+        setEditFormData({...editFormData, images: [`${API_URL}${data.imageUrl}`]});
       } else {
         alert(data.message || 'Image upload failed');
       }
@@ -225,7 +225,7 @@ export default function AdminProducts() {
                 <label style={{ display: 'block', marginBottom: '0.5rem' }}>Product Image</label>
                 <input type="file" accept="image/*" onChange={uploadFileHandler} style={{ width: '100%', padding: '0.75rem', border: '1px solid #ccc', borderRadius: '4px' }} />
                 {uploading && <p style={{ fontSize: '0.85rem', color: '#666', marginTop: '0.5rem' }}>Uploading...</p>}
-                {newProduct.images?.[0] && !uploading && <img src={newProduct.images[0]} alt="Preview" style={{ width: '100px', height: '100px', objectFit: 'cover', marginTop: '1rem', borderRadius: '8px' }} />}
+                {newProduct.images?.[0] && !uploading && <img src={imageSrc(newProduct.images[0])} alt="Preview" style={{ width: '100px', height: '100px', objectFit: 'cover', marginTop: '1rem', borderRadius: '8px' }} />}
               </div>
 
               <div>
@@ -287,7 +287,7 @@ export default function AdminProducts() {
                 <label style={{ display: 'block', marginBottom: '0.5rem' }}>Product Image</label>
                 <input type="file" accept="image/*" onChange={uploadEditFileHandler} style={{ width: '100%', padding: '0.75rem', border: '1px solid #ccc', borderRadius: '4px' }} />
                 {uploading && <p style={{ fontSize: '0.85rem', color: '#666', marginTop: '0.5rem' }}>Uploading...</p>}
-                {editFormData.images?.[0] && !uploading && <img src={editFormData.images[0]} alt="Preview" style={{ width: '100px', height: '100px', objectFit: 'cover', marginTop: '1rem', borderRadius: '8px' }} />}
+                {editFormData.images?.[0] && !uploading && <img src={imageSrc(editFormData.images[0])} alt="Preview" style={{ width: '100px', height: '100px', objectFit: 'cover', marginTop: '1rem', borderRadius: '8px' }} />}
               </div>
 
               <div>
@@ -322,7 +322,7 @@ export default function AdminProducts() {
               <tr key={p._id}>
                 <td>
                   {p.images && p.images.length > 0 ? (
-                    <img src={p.images[0]} alt={p.name} style={{ width: '50px', height: '50px', objectFit: 'cover', borderRadius: '4px' }} />
+                    <img src={imageSrc(p.images[0])} alt={p.name} style={{ width: '50px', height: '50px', objectFit: 'cover', borderRadius: '4px' }} />
                   ) : (
                     <div style={{ width: '50px', height: '50px', background: '#e0e0e0', borderRadius: '4px' }}></div>
                   )}

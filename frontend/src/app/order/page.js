@@ -3,7 +3,7 @@ import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import styles from './order.module.css';
-import { API_URL } from '@/utils/api';
+import { API_URL, imageSrc } from '@/utils/api';
 
 const API = `${API_URL}/api`;
 
@@ -108,7 +108,7 @@ function OrderForm() {
 
       if (isCustom) localStorage.removeItem('customOrder');
       setPlaced(data);
-      if (chatTab && data.whatsappUrl) {
+      if (chatTab && data.whatsappUrl && !data.whatsappSent) {
         chatTab.opener = null;
         chatTab.location.href = data.whatsappUrl;
       } else {
@@ -131,8 +131,14 @@ function OrderForm() {
           <div className={styles.tick}>✓</div>
           <h1>Order Placed!</h1>
           <p>Your order number is <strong>{placed.orderNumber}</strong>. We&apos;ll confirm it with you shortly.</p>
-          <p className={styles.hint}>A WhatsApp message with your order details has been prepared. If it didn&apos;t open, tap the button below and press send so we receive it instantly.</p>
-          <a href={placed.whatsappUrl} target="_blank" rel="noreferrer" className="btn btn-primary" style={{ margin: '1rem 0.5rem 0' }}>Send Order on WhatsApp</a>
+          {placed.whatsappSent ? (
+            <p className={styles.hint}>Your order details have reached us on WhatsApp. You don&apos;t need to send anything.</p>
+          ) : (
+            <>
+              <p className={styles.hint}>A WhatsApp message with your order details has been prepared. If it didn&apos;t open, tap the button below and press send so we receive it instantly.</p>
+              <a href={placed.whatsappUrl} target="_blank" rel="noreferrer" className="btn btn-primary" style={{ margin: '1rem 0.5rem 0' }}>Send Order on WhatsApp</a>
+            </>
+          )}
           <Link href="/account" className="btn btn-outline" style={{ margin: '1rem 0.5rem 0' }}>View My Orders</Link>
         </div>
       </div>
@@ -173,7 +179,7 @@ function OrderForm() {
               <div>
                 <p><strong>Type:</strong> Ready-Made Hamper</p>
                 <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
-                  {product.images?.[0] && <img src={product.images[0]} alt={product.name} width="100" style={{ borderRadius: '10px' }} />}
+                  {product.images?.[0] && <img src={imageSrc(product.images[0])} alt={product.name} width="100" style={{ borderRadius: '10px' }} />}
                   <div>
                     <h4>{product.name}</h4>
                     <p>₹{product.price}</p>
